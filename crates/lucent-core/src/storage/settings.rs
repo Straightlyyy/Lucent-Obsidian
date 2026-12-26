@@ -442,6 +442,16 @@ pub struct Settings {
     pub notch_clock: bool,
     /// Speech to text with a shortcut (off by default).
     pub dictation: DictationSettings,
+    pub notch_style: String,
+    pub notch_bars: String,
+    pub notch_bars_color: String,
+    pub island_gap: f64,
+    pub island_size: f64,
+    pub notch_on_top: bool,
+    pub notch_force: bool,
+    pub notch_battery: bool,
+    pub notch_unread: bool,
+    pub update_checks: bool,
     /// « Mode Legacy »: the original Lucent look (Segoe UI, clear liquid glass at its first settings, bulge, medium bar).
     pub legacy_mode: bool,
     /// The look Legacy mode replaced, JSON (font, theme, size, glass), put back when it is turned off.
@@ -642,7 +652,7 @@ impl Default for Settings {
             hide_on_maximized: false,
             desktop_only: false,
             gpu_preference: "auto".into(),
-            keep_other_screens: false,
+            keep_other_screens: true,
             lock_widgets: false,
             lock_bar_size: false,
             font: "Inter".into(),
@@ -683,6 +693,16 @@ impl Default for Settings {
             stage_wallpaper: false,
             notch_clock: true,
             dictation: DictationSettings::default(),
+            notch_style: "island".into(),
+            notch_bars: "beat".into(),
+            notch_bars_color: "album".into(),
+            island_gap: 10.0,
+            island_size: 1.0,
+            notch_on_top: false,
+            notch_force: false,
+            notch_battery: true,
+            notch_unread: true,
+            update_checks: false,
             legacy_mode: false,
             legacy_backup: String::new(),
             app_icons: std::collections::BTreeMap::new(),
@@ -917,6 +937,17 @@ impl Settings {
         if settings.app_attention_style != "bounce" {
             settings.app_attention_style = "flash".into();
         }
+        if settings.notch_style != "notch" {
+            settings.notch_style = "island".into();
+        }
+        if !matches!(settings.notch_bars.as_str(), "beat" | "still" | "off") {
+            settings.notch_bars = "beat".into();
+        }
+        if settings.notch_bars_color != "accent" {
+            settings.notch_bars_color = "album".into();
+        }
+        settings.island_gap = if settings.island_gap.is_finite() { settings.island_gap.clamp(0.0, 24.0) } else { 10.0 };
+        settings.island_size = if settings.island_size.is_finite() { settings.island_size.clamp(0.8, 1.4) } else { 1.0 };
         if !matches!(settings.auto_hide_style.as_str(), "fade" | "scale") {
             settings.auto_hide_style = "slide".into();
         }
@@ -1023,6 +1054,10 @@ impl Settings {
     }
 
     /// Thickness of the reserved band in logical pixels. Only the outer offset moves the dock.
+    pub fn keeps_taskbar_shown(&self) -> bool {
+        self.reserves_space() && self.position == "bottom"
+    }
+
     pub fn reserved_thickness(&self) -> f64 {
         self.dock_height() + self.edge_offset() + self.window_gap
     }
@@ -1397,6 +1432,32 @@ mod tests {
         // The removed Midnight Obsidian theme loads as Obsidian Black.
         assert_eq!(Settings::parse(r#"{"schema":8,"theme":"midnight"}"#).0.theme, "obsidian");
         assert!(!s.uses_glass_capture());
+    }
+
+    #[test]
+    fn notch_bar_settings_default_and_clamp() {
+        let s = Settings::parse(r#"{"schema":11}"#).0;
+        assert_eq!((s.notch_bars.as_str(), s.notch_bars_color.as_str(), s.island_gap, s.update_checks), ("beat", "album", 10.0, false));
+        let s = Settings::parse(r#"{"schema":11,"notchBars":"x","notchBarsColor":"y","islandGap":99}"#).0;
+        assert_eq!((s.notch_bars.as_str(), s.notch_bars_color.as_str(), s.island_gap), ("beat", "album", 24.0));
+        let s = Settings::parse(r#"{"schema":11,"notchBars":"still","notchBarsColor":"accent","islandGap":4}"#).0;
+        assert_eq!((s.notch_bars.as_str(), s.notch_bars_color.as_str(), s.island_gap), ("still", "accent", 4.0));
+    }
+
+    #[test]
+    fn only_a_reserving_bottom_dock_keeps_the_taskbar_shown() {
+        let s = |json: &str| Settings::parse(json).0.keeps_taskbar_shown();
+        assert!(s(r#"{"schema":11,"windowOverlap":"reserve","autoHideDock":false,"position":"bottom"}"#));
+        assert!(!s(r#"{"schema":11,"windowOverlap":"float","autoHideDock":false,"position":"bottom"}"#));
+        assert!(!s(r#"{"schema":11,"windowOverlap":"reserve","autoHideDock":true,"position":"bottom"}"#));
+        assert!(!s(r#"{"schema":11,"windowOverlap":"reserve","autoHideDock":false,"position":"top"}"#));
+    }
+
+    #[test]
+    fn the_notch_style_defaults_to_the_island_and_keeps_the_notch() {
+        assert_eq!(Settings::parse(r#"{"schema":11,"dynamicNotch":true}"#).0.notch_style, "island");
+        assert_eq!(Settings::parse(r#"{"schema":11,"notchStyle":"notch"}"#).0.notch_style, "notch");
+        assert_eq!(Settings::parse(r#"{"schema":11,"notchStyle":"blob"}"#).0.notch_style, "island");
     }
 
     #[test]

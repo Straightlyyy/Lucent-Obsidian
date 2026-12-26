@@ -293,7 +293,7 @@ pub struct TaskbarGuard {
 impl TaskbarGuard {
     /// Arms the taskbar engine (repairs a previous crash's leftovers, records the original state) and the guardian,
     /// but changes nothing yet: `apply` runs once the dock is on screen. `None` when the Tauri Lucent runs.
-    pub fn arm(mode: &str) -> Option<TaskbarGuard> {
+    pub fn arm(mode: &str, keep_shown: bool) -> Option<TaskbarGuard> {
         if guardian::instance_running(TAURI_MUTEX) {
             eprintln!("lucent-obsidian: Lucent (Tauri) is running and owns the taskbar: --hide-taskbar ignored");
             return None;
@@ -307,6 +307,7 @@ impl TaskbarGuard {
             put_back: 0,
             put_back_at: None,
         };
+        taskbar::set_keep_shown(keep_shown);
         if taskbar::primary().is_some() {
             guard.initialize();
         }
@@ -319,6 +320,7 @@ impl TaskbarGuard {
         // Dropping the previous guard (the mode changed in Settings) latched « quitting », which refuses every hide.
         taskbar::cancel_quit();
         taskbar::init();
+        taskbar::watch_shows();
         appbar::repair_from_persisted();
         guardian::spawn();
         HIDING.store(true, std::sync::atomic::Ordering::SeqCst);
@@ -353,6 +355,13 @@ impl TaskbarGuard {
     /// One band per dock, each at its own edge (a screen's bar may sit elsewhere).
     pub fn set_bands(&self, bands: Vec<(MonitorRect, f64, f64, DockEdge)>) {
         appbar::set_bands(bands.into_iter().map(|(m, logical, scale, edge)| appbar::Band::new(m, edge, logical, scale)).collect());
+    }
+
+    pub fn keep_shown(&self, on: bool) {
+        if taskbar::set_keep_shown(on) && self.applied && self.mode == TaskbarMode::CompletelyHidden {
+            exit_log(&format!("lucent-obsidian: taskbar keeps its space: {on}"));
+            taskbar::reapply();
+        }
     }
 
     /// Explorer restarted.

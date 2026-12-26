@@ -489,7 +489,7 @@ pub struct Dock {
     pos: HashMap<Key, f32>,
     alpha: HashMap<Key, f32>,
     /// Animated running-indicator widths.
-    dots: HashMap<String, f32>,
+    dots: HashMap<String, [f32; MAX_DOTS]>,
     mag: Magnifier,
     motion: Vec<SlotMotion>,
     best: Option<usize>,
@@ -608,6 +608,44 @@ pub struct Dock {
     pending_acts: Vec<Act>,
     /// Eased adaptive foreground ink over bright live glass (0 = white, 1 = dark `#111113`).
     pub glass_ink: f32,
+}
+
+const MAX_DOTS: usize = 3;
+const DOT_W: f32 = 4.0;
+const DOT_ACTIVE_W: f32 = 7.0;
+const DOT_MORE_W: f32 = 9.0;
+const DOT_ACTIVE_MORE_W: f32 = 12.0;
+const DOT_H: f32 = 3.0;
+const DOT_GAP: f32 = 3.0;
+
+fn dot_targets(windows: usize, active: bool) -> [f32; MAX_DOTS] {
+    let mut t = [0.0; MAX_DOTS];
+    for (i, w) in t.iter_mut().enumerate().take(windows.min(MAX_DOTS)) {
+        let more = windows > MAX_DOTS && i == MAX_DOTS - 1;
+        *w = match (active, more) {
+            (false, false) => DOT_W,
+            (true, false) => DOT_ACTIVE_W,
+            (false, true) => DOT_MORE_W,
+            (true, true) => DOT_ACTIVE_MORE_W,
+        };
+    }
+    t
+}
+
+fn dot_spans(widths: &[f32; MAX_DOTS], cx: f32) -> Vec<(f32, f32)> {
+    let shown: Vec<f32> = widths.iter().copied().filter(|w| *w > 0.3).collect();
+    let gaps: f32 = shown.iter().skip(1).map(|w| DOT_GAP * (w / DOT_W).min(1.0)).sum();
+    let total = shown.iter().sum::<f32>() + gaps;
+    let mut x = cx - total / 2.0;
+    let mut out = Vec::with_capacity(shown.len());
+    for (i, w) in shown.iter().enumerate() {
+        if i > 0 {
+            x += DOT_GAP * (w / DOT_W).min(1.0);
+        }
+        out.push((x, *w));
+        x += w;
+    }
+    out
 }
 
 fn approach(v: &mut f32, target: f32, k: f32, eps: f32) -> bool {
@@ -2362,9 +2400,11 @@ impl Dock {
             if self.icons.get(&a.icon_key).is_none() {
                 self.widgets.want_icons.push(a.icon_key.clone());
             }
-            let target = if a.is_active { 14.0 } else if a.windows.is_empty() { 0.0 } else { 4.0 };
-            let w = self.dots.entry(a.id.clone()).or_insert(target);
-            moving |= approach(w, target, k, 0.05);
+            let targets = dot_targets(a.windows.len(), a.is_active);
+            let ws = self.dots.entry(a.id.clone()).or_insert(targets);
+            for (w, target) in ws.iter_mut().zip(targets) {
+                moving |= approach(w, target, k, 0.05);
+            }
         }
 
         // An app-icon theme's Start button shows that theme's own Lucent capsule (loaded like an app icon).
@@ -2681,16 +2721,15 @@ impl Dock {
                 quads.push(Quad::new(icx + size / 2.0 - side * 0.85, icy + size / 2.0 - side * 0.85, side, side, [0.0; 4]).icon(layer).opacity(a));
             }
             // Running / focused indicator under the icon, with a soft accent glow on the focused app.
-            let dw = self.dots.get(&app.id).copied().unwrap_or(0.0);
-            if dw > 0.3 {
-                let color = if app.is_active { t.accent } else { t.muted };
-                // Just under the icon, which reaches past the tile's own bottom line on a big bar, and further once grown.
-                let below = (layout::app_icon(&self.size) / 2.0).max(icy - pill_cy + size / 2.0);
-                let (dx, dy) = (slot_cx - dw / 2.0, (r[1] + r[3] - 5.0).max((pill_cy + below + 1.0).min(pill[1] + pill[3] - 4.0)));
+            let dws = self.dots.get(&app.id).copied().unwrap_or([0.0; MAX_DOTS]);
+            let color = if app.is_active { t.accent } else { t.muted };
+            let below = (layout::app_icon(&self.size) / 2.0).max(icy - pill_cy + size / 2.0);
+            let dy = (r[1] + r[3] - 5.0).max((pill_cy + below + 1.0).min(pill[1] + pill[3] - 4.0));
+            for (dx, dw) in dot_spans(&dws, slot_cx) {
                 if app.is_active {
-                    quads.push(Quad::new(dx, dy, dw, 3.0, with_alpha(t.accent, 0.45)).radius(1.5).soft(3.0).opacity(a));
+                    quads.push(Quad::new(dx, dy, dw, DOT_H, with_alpha(t.accent, 0.45)).radius(DOT_H / 2.0).soft(3.0).opacity(a));
                 }
-                quads.push(Quad::new(dx, dy, dw, 3.0, color).radius(1.5).opacity(a));
+                quads.push(Quad::new(dx, dy, dw, DOT_H, color).radius(DOT_H / 2.0).opacity(a));
             }
             if dragged == Some(i) {
                 on_top = quads;
@@ -4263,6 +4302,29 @@ mod tests {
     use lucent_core::win32::apps_enum::AppWindow;
     mod tray_drag;
     mod volume_drop;
+
+    #[test]
+    fn one_dot_per_window_up_to_three_then_a_dash() {
+        assert_eq!(dot_targets(0, false), [0.0, 0.0, 0.0]);
+        assert_eq!(dot_targets(1, false), [DOT_W, 0.0, 0.0]);
+        assert_eq!(dot_targets(2, true), [DOT_ACTIVE_W, DOT_ACTIVE_W, 0.0]);
+        assert_eq!(dot_targets(3, false), [DOT_W, DOT_W, DOT_W]);
+        assert_eq!(dot_targets(7, false), [DOT_W, DOT_W, DOT_MORE_W]);
+        assert_eq!(dot_targets(4, true), [DOT_ACTIVE_W, DOT_ACTIVE_W, DOT_ACTIVE_MORE_W]);
+    }
+
+    #[test]
+    fn window_dots_are_centred_under_the_icon() {
+        let spans = dot_spans(&[DOT_W, DOT_W, DOT_W], 100.0);
+        assert_eq!(spans.len(), 3);
+        let left = spans[0].0;
+        let right = spans[2].0 + spans[2].1;
+        assert!(((left + right) / 2.0 - 100.0).abs() < 1e-4);
+        assert!((spans[1].0 - (spans[0].0 + DOT_W + DOT_GAP)).abs() < 1e-4);
+        assert!(dot_spans(&[0.0, 0.0, 0.0], 100.0).is_empty());
+        let one = dot_spans(&[DOT_ACTIVE_W, 0.1, 0.0], 50.0);
+        assert_eq!(one, vec![(50.0 - DOT_ACTIVE_W / 2.0, DOT_ACTIVE_W)]);
+    }
 
     struct Fixed;
     impl Measure for Fixed {

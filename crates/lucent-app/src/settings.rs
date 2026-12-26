@@ -1570,6 +1570,38 @@ fn build() -> Table {
     b.row(Label::Bi("Masquer l'encoche quand le curseur n'est pas dessus", "Hide the notch when the cursor is not on it"), None, toggle!(notch_auto_hide)).show = |s| s.dynamic_notch;
     b.row(K("settings.notchClock"), None, toggle!(notch_clock)).show = |s| s.dynamic_notch;
     b.row(Label::Bi("Encoche en verre dans les jeux", "Glass notch over games"), None, toggle!(notch_game_glass)).show = |s| s.dynamic_notch && matches!(s.theme.as_str(), "liquid-glass" | "matte-glass");
+    b.row(
+        K("settings.notchStyle"),
+        Some("settings.notchStyleHint"),
+        seg(&["island", "notch"], |s| s.notch_style.clone(), |s, v| s.notch_style = v.into(), |l, v| {
+            tr(l, if v == "notch" { "settings.notchStyleNotch" } else { "settings.notchStyleIsland" }).into()
+        }),
+    )
+    .show = |s| s.dynamic_notch;
+    b.row(K("settings.notchOnTop"), Some("settings.notchOnTopHint"), toggle!(notch_on_top)).show = |s| s.dynamic_notch;
+    b.row(K("settings.notchForce"), Some("settings.notchForceHint"), toggle!(notch_force)).show = |s| s.dynamic_notch && s.notch_on_top;
+    b.row(K("settings.notchBattery"), Some("settings.notchBatteryHint"), toggle!(notch_battery)).show = |s| s.dynamic_notch;
+    b.row(K("settings.notchUnread"), None, toggle!(notch_unread)).show = |s| s.dynamic_notch;
+    b.row(K("settings.islandSize"), None, Ctl::Slider { get: |s| s.island_size, set: |s, v| s.island_size = v, min: 0.8, max: 1.4, step: 0.05, fmt: |_, v| format!("{} %", (v * 100.0).round()) })
+        .show = |s| s.dynamic_notch && s.notch_style == "island";
+    b.row(K("settings.islandGap"), None, Ctl::Slider { get: |s| s.island_gap, set: |s, v| s.island_gap = v, min: 0.0, max: 24.0, step: 1.0, fmt: |_, v| format!("{} px", v.round()) })
+        .show = |s| s.dynamic_notch && s.notch_style == "island";
+    b.row(
+        K("settings.notchBars"),
+        Some("settings.notchBarsHint"),
+        seg(&["beat", "still", "off"], |s| s.notch_bars.clone(), |s, v| s.notch_bars = v.into(), |l, v| {
+            tr(l, match v { "still" => "settings.notchBarsStill", "off" => "settings.notchBarsOff", _ => "settings.notchBarsBeat" }).into()
+        }),
+    )
+    .show = |s| s.dynamic_notch;
+    b.row(
+        K("settings.notchBarsColor"),
+        None,
+        seg(&["album", "accent"], |s| s.notch_bars_color.clone(), |s, v| s.notch_bars_color = v.into(), |l, v| {
+            tr(l, if v == "accent" { "settings.notchBarsAccent" } else { "settings.notchBarsAlbum" }).into()
+        }),
+    )
+    .show = |s| s.dynamic_notch && s.notch_bars != "off";
     b.row(K("settings.appsScope"), Some("settings.appsScopeHint"), seg(&["all", "monitor"], |s| s.apps_scope.clone(), |s, v| s.apps_scope = v.into(), |l, v| dk(l, &format!("settings.appsScope.{v}"), v)));
     b.row(
         K("settings.appsMax"),
@@ -1887,6 +1919,7 @@ fn build() -> Table {
     // ------------------------------------------------ About
     b.tab = Tab::About;
     b.sec(Native(Text::UpdatesTitle), None);
+    b.row(K("settings.updateChecks"), Some("settings.updateChecksHint"), toggle!(update_checks));
     b.row(Label::None, None, Ctl::Custom(Custom::Update));
     b.sec(Native(Text::DiagTitle), Some("report.snapshotHint"));
     b.row(Label::None, None, Ctl::Custom(Custom::Diagnostics));

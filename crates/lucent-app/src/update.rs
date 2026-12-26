@@ -17,11 +17,16 @@ static FOUND: Mutex<Option<Release>> = Mutex::new(None);
 static BUSY: AtomicBool = AtomicBool::new(false);
 /// « Update now » (Start menu): install as soon as the download is verified.
 static INSTALL_WHEN_READY: AtomicBool = AtomicBool::new(false);
+static AUTO: AtomicBool = AtomicBool::new(false);
+
+pub fn set_auto(on: bool) {
+    AUTO.store(on, Ordering::SeqCst);
+}
 
 /// Checks at start, then every 3 hours, until an update is found (then it waits for the user).
 pub async fn watch(host: HostRef) {
     loop {
-        if FOUND.lock().is_none() {
+        if AUTO.load(Ordering::SeqCst) && FOUND.lock().is_none() {
             check(host.clone()).await;
         }
         tokio::time::sleep(Duration::from_secs(3 * 3600)).await;

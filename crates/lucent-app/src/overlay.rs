@@ -623,6 +623,28 @@ mod tests {
     }
 
     #[test]
+    fn forcing_lets_the_notch_try_over_exclusive_fullscreen() {
+        assert!(exclusive_blocks(true, false));
+        assert!(!exclusive_blocks(true, true));
+        assert!(!exclusive_blocks(false, false));
+        let mut since = None;
+        let at = |s: u64| std::time::Instant::now() + std::time::Duration::from_secs(s);
+        let t0 = at(0);
+        assert!(!notch_may_cover(true, exclusive_blocks(true, true), &mut since, t0));
+        assert!(notch_may_cover(true, exclusive_blocks(true, true), &mut since, t0 + std::time::Duration::from_secs(5)), "forced: over the game after the settle wait");
+    }
+
+    #[test]
+    fn always_on_top_puts_the_notch_over_fullscreen_apps_but_never_exclusive_ones() {
+        let m = RECT { left: 0, top: 0, right: 2560, bottom: 1440 };
+        assert!(notch_over_app(true, Some((m, false)), false));
+        assert!(!notch_over_app(false, Some((m, false)), false));
+        assert!(!notch_over_app(true, Some((m, false)), true));
+        assert!(!notch_over_app(true, Some((m, true)), false), "games keep their settle wait");
+        assert!(!notch_over_app(true, None, false));
+    }
+
+    #[test]
     fn the_dock_spans_the_work_area_and_hangs_its_pad_below_it() {
         // 2560x1440 at 150 %, taskbar 72 px tall: work area ends at 1368. 226 css px tall, pad 23, gap 10.
         let work = RECT { left: 0, top: 0, right: 2560, bottom: 1368 };
@@ -699,6 +721,21 @@ pub fn keep_on_top(hwnd: HWND, on: bool) {
 /// The dynamic notch's window, and whether it is shown over a game right now.
 static NOTCH: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0);
 static NOTCH_OVER: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static NOTCH_ON_TOP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static NOTCH_FORCE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn set_notch_on_top(on: bool, force: bool) {
+    NOTCH_ON_TOP.store(on, std::sync::atomic::Ordering::Relaxed);
+    NOTCH_FORCE.store(on && force, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn exclusive_blocks(exclusive: bool, force: bool) -> bool {
+    exclusive && !force
+}
+
+fn notch_over_app(on_top: bool, game: Option<(RECT, bool)>, exclusive: bool) -> bool {
+    on_top && !exclusive && game.is_some_and(|g| !g.1)
+}
 
 pub fn mark_notch(hwnd: HWND, on: bool) {
     use std::sync::atomic::Ordering::Relaxed;
@@ -818,7 +855,9 @@ pub fn start_float_keeper() {
             // Asking wakes the tray host and Explorer (`d3d_fullscreen`), so only while a game is in front and there is a
             // notch to put over it. Without one the game counts as exclusive: a notch that comes later waits its turn.
             let no_notch = NOTCH.load(std::sync::atomic::Ordering::Relaxed) == 0;
-            let exclusive = game.is_some_and(|g| g.1) && (no_notch || lucent_core::win32::dock::exclusive_fullscreen());
+            let force = NOTCH_FORCE.load(std::sync::atomic::Ordering::Relaxed);
+            let asked = game.is_some_and(|g| g.1) && (no_notch || lucent_core::win32::dock::exclusive_fullscreen());
+            let exclusive = exclusive_blocks(asked, force);
             // Gone exclusive under the notch: down at once.
             if fg != last || n >= 7 || (exclusive && notch_over_game()) {
                 last = fg;
@@ -829,12 +868,13 @@ pub fn start_float_keeper() {
                     game = now;
                 }
                 let over = notch_may_cover(game.is_some_and(|g| g.1), exclusive, &mut since, std::time::Instant::now());
+                let over_app = notch_over_app(NOTCH_ON_TOP.load(std::sync::atomic::Ordering::Relaxed), game, exclusive);
                 NOTCH_OVER.store(over, std::sync::atomic::Ordering::Relaxed);
                 match game {
                     // Every tick: a card or toast shown since then steps behind too (it is still topmost).
                     Some((m, _)) => {
-                        remember(bury_floats(m, over));
-                        if over {
+                        remember(bury_floats(m, over || over_app));
+                        if over || over_app {
                             lift_notch(m);
                         }
                     }

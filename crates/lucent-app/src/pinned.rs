@@ -106,6 +106,85 @@ pub fn hub() -> Item {
 }
 /// How far above the screen the notch card starts, CSS px: its top corners stay off screen.
 const TUCK: f32 = 20.0;
+const ISLAND_OPEN_R: f32 = 30.0;
+const ISLAND_PILL: (f32, f32) = (132.0, 36.0);
+const ISLAND_SLIVER: f32 = 5.0;
+const ISLAND_LYRIC_W: f32 = 300.0;
+
+static ISLAND: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static ISLAND_GAP: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(10.0f32.to_bits());
+static ISLAND_SIZE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(1.0f32.to_bits());
+
+pub fn set_island(on: bool, gap: f32, size: f32) {
+    use std::sync::atomic::Ordering::Relaxed;
+    ISLAND.store(on, Relaxed);
+    ISLAND_GAP.store(gap.clamp(0.0, 24.0).to_bits(), Relaxed);
+    ISLAND_SIZE.store(size.clamp(0.8, 1.4).to_bits(), Relaxed);
+}
+
+fn island() -> bool {
+    ISLAND.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+fn island_gap() -> f32 {
+    f32::from_bits(ISLAND_GAP.load(std::sync::atomic::Ordering::Relaxed))
+}
+
+fn island_size() -> f32 {
+    f32::from_bits(ISLAND_SIZE.load(std::sync::atomic::Ordering::Relaxed))
+}
+
+fn rest_pill(sings: bool) -> (f32, f32) {
+    if island() {
+        let s = island_size();
+        let w = if sings { ISLAND_LYRIC_W } else { ISLAND_PILL.0 };
+        ((w * s).round(), (ISLAND_PILL.1 * s).round())
+    } else if sings {
+        (LYRIC_PILL_W, PILL.1)
+    } else {
+        PILL
+    }
+}
+
+fn vivid(c: [f32; 3]) -> [f32; 4] {
+    let m = c[0].max(c[1]).max(c[2]);
+    let k = if m < 0.62 { 0.62 / m.max(0.05) } else { 1.0 };
+    let c = c.map(|v| (v * k).min(1.0) * 0.88 + 0.12);
+    [c[0], c[1], c[2], 1.0]
+}
+
+fn bar_ramp(palette: Option<[[f32; 3]; 3]>, album: bool, accent: [f32; 4], i: usize) -> [[f32; 4]; 3] {
+    match palette.filter(|_| album) {
+        Some(p) => {
+            let (a, b) = (vivid(p[i % 3]), vivid(p[(i + 1) % 3]));
+            let light = [a[0] * 0.7 + 0.3, a[1] * 0.7 + 0.3, a[2] * 0.7 + 0.3, 1.0];
+            [light, a, b]
+        }
+        None => [accent; 3],
+    }
+}
+
+fn beat_targets(v: f32, kick: f32, phase: f32) -> [f32; 3] {
+    const K: [f32; 3] = [1.0, 1.37, 0.83];
+    const OFF: [f32; 3] = [0.0, 2.1, 4.2];
+    std::array::from_fn(|i| {
+        let wob = 0.5 + 0.5 * (phase * K[i] + OFF[i]).sin();
+        ((0.55 * v + 2.2 * kick) * (0.55 + 0.45 * wob)).clamp(0.0, 1.0)
+    })
+}
+
+fn inset() -> f32 {
+    if island() { 0.0 } else { TUCK }
+}
+
+fn notch_radius(island: bool, rest_h: f32, g: f32) -> f32 {
+    if island {
+        let pill = rest_h / 2.0;
+        (pill + (ISLAND_OPEN_R - pill) * g).round()
+    } else {
+        TUCK
+    }
+}
 
 /// A card centred at `c` (screen px) on monitor `mon` lies in the notch zone: the middle third, top 140 px.
 pub fn in_notch_zone(c: (i32, i32), mon: RECT, scale: f64) -> bool {
@@ -123,7 +202,8 @@ pub fn monitor_at(p: (i32, i32)) -> RECT {
 /// The notch card's top-left (screen px) for a card `w` CSS px wide on `mon`; `sx` = `scale` across (`Panel::sx`).
 fn notch_pos(mon: RECT, w: f32, scale: f64, sx: f64) -> (i32, i32) {
     let w = (w as f64 * sx).round() as i32;
-    ((mon.left + mon.right - w) / 2, mon.top - (TUCK as f64 * scale).round() as i32)
+    let y = if island() { mon.top + (island_gap() as f64 * scale).round() as i32 } else { mon.top - (TUCK as f64 * scale).round() as i32 };
+    ((mon.left + mon.right - w) / 2, y)
 }
 
 pub enum Out {
@@ -361,6 +441,11 @@ pub struct Pinned {
     call_key: [f32; 4],
     /// Room the time (beside a track) and the dictation take in the closed pill, as the last frame measured them.
     extra_w: f32,
+    pub palette: Option<[[f32; 3]; 3]>,
+    bars: [f32; 3],
+    bars_avg: f32,
+    bars_top: f32,
+    bars_phase: f32,
 }
 
 /// The closed notch's call chip (mic glyph + elapsed time), CSS px wide.
@@ -450,7 +535,7 @@ impl Pinned {
         }
         let pages = saved.pages.iter().filter_map(|it| Some((it.clone(), widgets::make(&it.widget)?))).collect();
         let pc_battery = lucent_core::win32::power::has_battery();
-        let mut p = Pinned { panel, item: saved.item.clone(), widget, press: None, save_at: None, wake: None, cover: None, big: false, notch: false, desk: saved.desk, hover: false, clicked: false, grow: 0.0, step_at: Instant::now(), rest: (0.0, 0.0), pages, pc_battery, locked: saved.locked, padlock: None, auto_hide: false, away: 0.0, tab: 0, shelf: widgets::make("shelf").expect("the shelf widget exists"), slots: Vec::new(), tile: (0.0, 0.0), slot_ws: Vec::new(), slot_h: SLOT_H, drag_page: None, carry: None, keys_page: None, typing: false, keys: [0.0; 4], lyrics_asked: String::new(), sings: false, lyric_on: String::new(), lyric_prev: String::new(), lyric_at: None, vol: Default::default(), quiet: false, levels: Default::default(), call: None, call_key: [0.0; 4], extra_w: 0.0 };
+        let mut p = Pinned { panel, item: saved.item.clone(), widget, press: None, save_at: None, wake: None, cover: None, big: false, notch: false, desk: saved.desk, hover: false, clicked: false, grow: 0.0, step_at: Instant::now(), rest: (0.0, 0.0), pages, pc_battery, locked: saved.locked, padlock: None, auto_hide: false, away: 0.0, tab: 0, shelf: widgets::make("shelf").expect("the shelf widget exists"), slots: Vec::new(), tile: (0.0, 0.0), slot_ws: Vec::new(), slot_h: SLOT_H, drag_page: None, carry: None, keys_page: None, typing: false, keys: [0.0; 4], lyrics_asked: String::new(), sings: false, lyric_on: String::new(), lyric_prev: String::new(), lyric_at: None, vol: Default::default(), quiet: false, levels: Default::default(), call: None, call_key: [0.0; 4], extra_w: 0.0, palette: None, bars: [0.0; 3], bars_avg: 0.0, bars_top: 0.0, bars_phase: 0.0 };
         if saved.desk {
             p.save_at = Some(Instant::now() + Duration::from_millis(80));
         }
@@ -575,6 +660,13 @@ impl Pinned {
         }
     }
 
+    pub fn restyle(&mut self, size: &Size) {
+        if self.notch {
+            self.layout_notch(size);
+            self.panel.redraw();
+        }
+    }
+
     /// Back to a normal card `c` CSS px, under where the notch showed.
     fn release_notch(&mut self, c: (f32, f32)) {
         self.padlock = None;
@@ -583,7 +675,7 @@ impl Pinned {
         crate::overlay::set_click_through(self.panel.hwnd, false);
         let s = self.panel.scale;
         let x = self.panel.card_rect()[0] - crate::dock::PAD;
-        let pos = (self.panel.pos.0 + (x as f64 * self.panel.sx()).round() as i32, self.panel.pos.1 + (TUCK as f64 * s).round() as i32);
+        let pos = (self.panel.pos.0 + (x as f64 * self.panel.sx()).round() as i32, self.panel.pos.1 + (inset() as f64 * s).round() as i32);
         self.panel.set_view(None);
         self.panel.radius = (c.1 * 0.36).round();
         self.panel.card = c;
@@ -594,26 +686,30 @@ impl Pinned {
     /// inside it the shape for the current growth, centred.
     fn layout_notch(&mut self, size: &Size) {
         self.tile = card(&self.item, size);
-        let rest = if self.sings { (LYRIC_PILL_W, PILL.1) } else { PILL };
+        let rest = rest_pill(self.sings);
         // A call widens the pill by its chip.
         let rest = (rest.0 + if self.call.is_some() { CALL_W } else { 0.0 } + self.extra_w, rest.1);
         self.rest = rest;
         let open = self.open_size();
-        let win = (open.0, open.1 + TUCK);
-        let radius = TUCK;
+        let inset = inset();
+        let win = (open.0, open.1 + inset);
+        let g = self.grow;
+        let radius = notch_radius(island(), rest.1, g);
         let s = self.panel.scale;
-        let centre = (self.panel.pos.0 + (self.panel.card.0 as f64 * self.panel.sx() / 2.0) as i32, self.panel.pos.1 + (TUCK as f64 * s) as i32 + 1);
+        let centre = (self.panel.pos.0 + (self.panel.card.0 as f64 * self.panel.sx() / 2.0) as i32, self.panel.pos.1 + (inset as f64 * s) as i32 + 1);
         // A screen switched to a stretched resolution (or back) under the notch.
         let squeeze = lucent_core::win32::stretch::at(centre.0, centre.1);
         let pos = notch_pos(monitor_at(centre), win.0, s, s * squeeze);
-        if squeeze != self.panel.squeeze || win != self.panel.card || pos != self.panel.pos || radius != self.panel.radius {
+        if squeeze != self.panel.squeeze || win != self.panel.card || pos != self.panel.pos {
             self.panel.card = win;
             self.panel.radius = radius;
             self.panel.place(pos);
+        } else {
+            self.panel.radius = radius;
         }
-        let g = self.grow;
-        // Hidden, only the part above the screen is left.
-        let (w, h) = ((rest.0 + (open.0 - rest.0) * g).round(), (rest.1 + (open.1 - rest.1) * g - rest.1 * self.away).round() + TUCK);
+        // Hidden, only the part above the screen is left (the island keeps a sliver under the top edge).
+        let h = (rest.1 + (open.1 - rest.1) * g - rest.1 * self.away).round();
+        let (w, h) = ((rest.0 + (open.0 - rest.0) * g).round(), if inset == 0.0 { h.max(ISLAND_SLIVER) } else { h + inset });
         self.panel.set_view(Some([((win.0 - w) / 2.0).round(), 0.0, w, h]));
     }
 
@@ -864,6 +960,22 @@ impl Pinned {
     /// The notch. Closed: a small pill with the live activity (playing cover, unread count, battery). Open (under the
     /// cursor, unless locked): a panel with its header (tabs, battery, lock, Settings) and every page side by side,
     /// or the file shelf on the second tab.
+    fn step_bars(&mut self, dt: f32, on: bool, source: &str) -> bool {
+        use lucent_core::win32::meter;
+        let v = if on { meter::level(&meter::exe_key(source)).sqrt() } else { 0.0 };
+        self.bars_top = v.max(self.bars_top * (-dt / 8.0).exp());
+        let v = v * (0.8 / self.bars_top.max(0.01)).clamp(1.0, 5.0);
+        self.bars_avg += (v - self.bars_avg) * (1.0 - (-dt * 4.0).exp());
+        let kick = (v - self.bars_avg).max(0.0);
+        self.bars_phase = (self.bars_phase + dt * (6.0 + 24.0 * kick)) % (100.0 * std::f32::consts::TAU);
+        let targets = if on { beat_targets(v, kick, self.bars_phase) } else { [0.0; 3] };
+        for (b, t) in self.bars.iter_mut().zip(targets) {
+            let rate = if t > *b { 30.0 } else { 9.0 };
+            *b += (t - *b) * (1.0 - (-dt * rate).exp());
+        }
+        on || self.bars.iter().any(|b| *b > 0.01)
+    }
+
     fn draw_notch(&mut self, style: &Style, data: &Data) -> Frame {
         use crate::ui::paint::Align;
         use crate::widgets::data::{flag, list, text};
@@ -907,7 +1019,7 @@ impl Pinned {
             self.away = off;
         }
         // Its edge and shadow would still show under the top of the screen.
-        self.panel.opacity = if self.away == 1.0 { 0.0 } else { 1.0 };
+        self.panel.opacity = if self.away == 1.0 && !island() { 0.0 } else { 1.0 };
         // Also just back: the cursor on it opens it on the next frame.
         let easing = self.grow != target || self.away != off || self.away != was;
         // Lyrics (same LRCLIB lines as the floating player and the wide media tile): the sung line in the closed pill.
@@ -953,12 +1065,20 @@ impl Pinned {
             self.call = in_call.then(Instant::now);
         }
         self.layout_notch(style.size);
-        let charge = self.charge(data);
+        let charge = self.charge(data).filter(|_| style.settings.notch_battery);
         let (g, locked, tab) = (self.grow, self.locked, self.tab);
         let (auto_hide, lift) = (self.auto_hide, self.rest.1 * self.away);
         let playing = text(m, "status") == "Playing";
+        let isl = island();
+        let bars_mode = style.settings.notch_bars.clone();
+        let album = style.settings.notch_bars_color == "album";
+        let still = bars_mode == "still" || crate::motion::reduced();
+        let animate = bars_mode == "beat" && !still && playing && self.grow < 0.2;
+        let bars_moving = self.step_bars(dt, animate, text(m, "sourceApp"));
+        let bar_levels = if still { [0.45, 0.85, 0.6] } else { self.bars };
+        let palette = self.palette;
         let thumb = text(m, "thumbnail").to_string();
-        let unread = list(data.get("notifications"), "notes").len();
+        let unread = if style.settings.notch_unread { list(data.get("notifications"), "notes").len() } else { 0 };
         let call = self.call.map(|t| (t.elapsed().as_secs_f64(), flag(mic, "muted")));
         let mut call_key = [0.0; 4];
         let (mut extra_w, mut lock_at) = (0.0, [0.0; 4]);
@@ -979,9 +1099,10 @@ impl Pinned {
         let has_media = !text(m, "title").is_empty() || !thumb.is_empty() || self.keys[2] > 0.0;
         WHEEL_ON.store(has_media, Ordering::Relaxed);
         let (mut lock_hit, mut eye_hit, mut tab_hit, mut settings) = (false, false, None, false);
+        let inset = inset();
         let mut frame = self.panel.draw(style, data, |ui, r| {
-            // The top TUCK px are above the screen.
-            let r = [r[0], r[1] + TUCK - lift, r[2], r[3] - TUCK + lift];
+            // The top TUCK px are above the screen (none for the island).
+            let r = [r[0], r[1] + inset - lift, r[2], r[3] - inset + lift];
             let cx = ui.cx;
             // The wheel on the pill, or on the open notch's header, turns the music (its pages go first, below).
             let band = if g < 0.85 { r } else { [r[0], r[1], r[2], HEAD_H] };
@@ -1018,7 +1139,37 @@ impl Pinned {
             if g < 0.2 {
                 // Closed: the playing cover at the start, unread notifications and the battery at the end.
                 let cy = r[1] + r[3] / 2.0;
-                if has_media {
+                let accent = cx.theme.accent;
+                let side = (r[3] - 12.0).max(14.0);
+                let show_bars = playing && bars_mode != "off";
+                let bars_x = 14.0 + side;
+                let text_x = if isl && has_media { bars_x + if show_bars { 20.0 } else { 0.0 } } else if playing && show_bars { 100.0 } else { 84.0 };
+                let draw_bars = |ui: &mut Ui, x: f32, bw: f32, step: f32, max_h: f32| {
+                    for (i, lv) in bar_levels.iter().enumerate() {
+                        let h = 3.0 + (max_h - 3.0) * lv.clamp(0.0, 1.0);
+                        let bx = ui.at(r, x + i as f32 * step, bw);
+                        ui.quad(Quad::new(bx, cy - h / 2.0, bw, h, accent).radius(bw / 2.0).ramp(0.0, [0.0, 0.5, 1.0], bar_ramp(palette, album, accent, i)));
+                    }
+                };
+                if has_media && isl {
+                    let round = (side * 0.28).round();
+                    let art = [ui.at(r, 7.0, side), cy - side / 2.0, side, side];
+                    keys = [ui.at(r, 0.0, bars_x), r[1], bars_x, r[3]];
+                    skips = [[0.0; 4], art, [0.0; 4]];
+                    if thumb.is_empty() || !ui.picture(&crate::island::cover_key(&thumb), &thumb, art, true, round) {
+                        ui.music_note(art, muted);
+                    }
+                    if ui.hovered(art) {
+                        ui.quad(Quad::new(art[0], art[1], art[2], art[3], [0.0, 0.0, 0.0, 0.5]).radius(round));
+                        ui.glyph(if playing { glyph::PAUSE } else { glyph::PLAY }, 10.0, art[0] + side / 2.0, cy, [1.0, 1.0, 1.0, 1.0]);
+                    }
+                    if ui.clicked(art) {
+                        ui.act(Act::Media(MediaCommand::TogglePlayPause));
+                    }
+                    if show_bars {
+                        draw_bars(ui, bars_x, 3.0, 4.5, (r[3] * 0.46).round());
+                    }
+                } else if has_media {
                     // Back, the cover (play / pause), forward: they work without opening the notch, and locked.
                     let (back, fwd) = ([ui.at(r, 4.0, 22.0), cy - 11.0, 22.0, 22.0], [ui.at(r, 52.0, 22.0), cy - 11.0, 22.0, 22.0]);
                     if ui.icon_button(back, glyph::PREV, 10.0, white, None) {
@@ -1041,28 +1192,25 @@ impl Pinned {
                     if ui.clicked(toggle) {
                         ui.act(Act::Media(MediaCommand::TogglePlayPause));
                     }
-                    if playing {
-                        // Three still bars: the track plays (no animation: the notch never redraws on its own).
-                        for (i, h) in [7.0f32, 11.0, 8.0].into_iter().enumerate() {
-                            let bx = ui.at(r, 82.0 + i as f32 * 4.0, 2.5);
-                            ui.quad(Quad::new(bx, cy - h / 2.0, 2.5, h, cx.theme.accent).radius(1.25));
-                        }
+                    if show_bars {
+                        draw_bars(ui, 82.0, 2.5, 4.0, (r[3] * 0.44).round());
                     }
                 }
+                let status = !(isl && has_media);
                 let mut end = r[2] - 8.0;
-                let lyric_end = end - if charge.is_some() { BATT_W } else { 0.0 } - if call.is_some() { CALL_W } else { 0.0 } - if unread > 0 { 34.0 } else { 0.0 } - if has_media { time_w } else { 0.0 } - if dictating { crate::dictation::CHIP_W } else { 0.0 } - 8.0;
+                let lyric_end = end - if status && charge.is_some() { BATT_W } else { 0.0 } - if call.is_some() { CALL_W } else { 0.0 } - if status && unread > 0 { 34.0 } else { 0.0 } - if has_media { time_w } else { 0.0 } - if dictating { crate::dictation::CHIP_W } else { 0.0 } - 8.0;
                 // In the middle, or before the chips when they reach it.
                 lock_at = [ui.at(r, ((r[2] - PADLOCK) / 2.0).min(lyric_end - PADLOCK), PADLOCK), cy - PADLOCK / 2.0, PADLOCK, PADLOCK];
                 // The padlock takes the sung line's place under the cursor.
                 let padlock = locked && vol.level().is_none() && (over != AWAY || line.is_none());
                 if let Some(v) = vol.level() {
                     // In the line's place, and the padlock's for that moment.
-                    let x = if playing { 100.0 } else { 84.0 };
+                    let x = text_x;
                     let w = (lyric_end - x).max(60.0);
                     level(ui, v, ui.at(r, x, w), w, cy);
                 } else if let Some((l, pos, p, next)) = line.as_ref().filter(|_| !padlock) {
                     // The sung line, lit as it is sung; too long, it slides across its time (the media tile's way).
-                    let x = if playing { 100.0 } else { 84.0 };
+                    let x = text_x;
                     let w = (lyric_end - x).max(20.0);
                     let x0 = ui.at(r, x, w);
                     let size = 12.0;
@@ -1099,7 +1247,7 @@ impl Pinned {
                 if padlock && ui.icon_button(lock_at, glyph::LOCK, 11.0, if over == AWAY { muted } else { white }, None) {
                     lock_hit = true;
                 }
-                if charge.is_some() {
+                if status && charge.is_some() {
                     end -= BATT_W;
                     battery(ui, ui.at(r, end, BATT_W), cy);
                 }
@@ -1131,7 +1279,7 @@ impl Pinned {
                     }
                     ui.wake_in(1.0 - (secs.fract() as f32));
                 }
-                if unread > 0 {
+                if status && unread > 0 {
                     end -= 34.0;
                     let x = ui.at(r, end, 34.0);
                     ui.glyph(glyph::BELL, 12.0, x + 8.0, cy, white);
@@ -1261,7 +1409,8 @@ impl Pinned {
         self.quiet |= scrolled;
         if let Some(l) = &self.padlock {
             let (r, s, sx) = (self.panel.card_rect(), self.panel.scale as f32, self.panel.sx() as f32);
-            let (top, h) = (r[1] + TUCK, r[3] - TUCK);
+            let inset = if island() { 0.0 } else { TUCK };
+            let (top, h) = (r[1] + inset, r[3] - inset);
             // Still closing, or hidden: nothing to click.
             let [lock, back, toggle, fwd, call] = if g == 0.0 && self.away == 0.0 { [lock_at, skips[0], skips[1], skips[2], call_key] } else { [[0.0; 4]; 5] };
             *l.rects.lock() = [[r[0], top, r[2], h.max(PEEK)], lock, back, toggle, fwd, call].map(|[x, y, w, h]| [x * sx, y * s, w * sx, h * s]);
@@ -1300,6 +1449,10 @@ impl Pinned {
             frame.acts.push(crate::widgets::Act::LucentSettings);
         }
         frame.moving |= easing;
+        if bars_moving {
+            let w = if style.settings.eco_mode { 1.0 / 30.0 } else { 1.0 / 60.0 };
+            frame.wake = Some(frame.wake.map_or(w, |x: f32| x.min(w)));
+        }
         if self.away == 1.0 {
             // Out of sight: no frame for the sung line or the clock.
             frame.wake = None;

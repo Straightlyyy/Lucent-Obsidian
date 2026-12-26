@@ -19,5 +19,9 @@ fn main() {
     if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
         // Export `RTSSHooksCompatibility` (u32 = 0) in the PE export table so RTSS skips hooking the dock.
         println!("cargo:rustc-link-arg-bin=lucent-obsidian=/EXPORT:RTSSHooksCompatibility,DATA");
+    } else if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("gnu") {
+        let def = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("lucent-obsidian.def");
+        std::fs::write(&def, "EXPORTS\n    RTSSHooksCompatibility DATA\n").expect("write the export list");
+        println!("cargo:rustc-link-arg-bin=lucent-obsidian={}", def.display());
     }
 }

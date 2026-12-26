@@ -53,6 +53,15 @@ static CURRENT_MODE: AtomicI64 = AtomicI64::new(0);
 /// Latched by `restore_for_exit`: once lucent is quitting nothing may hide the taskbar again
 /// (the state file is already gone, so a later hard kill could not repair it).
 static QUITTING: AtomicBool = AtomicBool::new(false);
+static KEEP_SHOWN: AtomicBool = AtomicBool::new(false);
+
+pub fn set_keep_shown(on: bool) -> bool {
+    KEEP_SHOWN.swap(on, Ordering::SeqCst) != on
+}
+
+fn hidden_state(original: u32) -> u32 {
+    if KEEP_SHOWN.load(Ordering::SeqCst) { original & ABS_ALWAYSONTOP } else { ABS_AUTOHIDE | (original & ABS_ALWAYSONTOP) }
+}
 
 fn state_file() -> Option<PathBuf> {
     std::env::var_os("APPDATA").map(|appdata| PathBuf::from(appdata).join("lucent").join("taskbar_state.json"))
@@ -242,7 +251,7 @@ pub fn apply(mode: TaskbarMode) {
             persist_original(original);
             MODIFIED.store(true, Ordering::SeqCst);
             CURRENT_MODE.store(2, Ordering::SeqCst);
-            change_state(ABS_AUTOHIDE | (original & ABS_ALWAYSONTOP), false);
+            change_state(hidden_state(original), false);
             hide_all();
             crate::graphics::dxgi_capture::retake_snapshot_soon();
         }
@@ -255,6 +264,52 @@ pub fn reapply() {
         1 => apply(TaskbarMode::AutoHide),
         2 => apply(TaskbarMode::CompletelyHidden),
         _ => {}
+    }
+}
+
+static WATCHING_SHOWS: AtomicBool = AtomicBool::new(false);
+
+fn is_tray_class(name: &[u16]) -> bool {
+    let name = String::from_utf16_lossy(name);
+    name == "Shell_TrayWnd" || name == "Shell_SecondaryTrayWnd"
+}
+
+pub fn watch_shows() {
+    if WATCHING_SHOWS.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let spawned = std::thread::Builder::new().name("lucent-taskbar-shows".into()).spawn(|| unsafe {
+        use windows::Win32::UI::Accessibility::SetWinEventHook;
+        use windows::Win32::UI::WindowsAndMessaging::{DispatchMessageW, EVENT_OBJECT_SHOW, GetMessageW, MSG, WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS};
+        let hook = SetWinEventHook(EVENT_OBJECT_SHOW, EVENT_OBJECT_SHOW, None, Some(tray_shown), 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
+        if hook.is_invalid() {
+            WATCHING_SHOWS.store(false, Ordering::SeqCst);
+            return;
+        }
+        let mut msg = MSG::default();
+        while GetMessageW(&mut msg, None, 0, 0).as_bool() {
+            DispatchMessageW(&msg);
+        }
+    });
+    if spawned.is_err() {
+        WATCHING_SHOWS.store(false, Ordering::SeqCst);
+    }
+}
+
+unsafe extern "system" fn tray_shown(_hook: windows::Win32::UI::Accessibility::HWINEVENTHOOK, _event: u32, hwnd: HWND, id_object: i32, id_child: i32, _thread: u32, _time: u32) {
+    use windows::Win32::UI::WindowsAndMessaging::{GetClassNameW, OBJID_WINDOW};
+    if id_object != OBJID_WINDOW.0 || id_child != 0 || hwnd.is_invalid() {
+        return;
+    }
+    if QUITTING.load(Ordering::SeqCst) || CURRENT_MODE.load(Ordering::SeqCst) != 2 || super::dock::gaming() {
+        return;
+    }
+    let mut buf = [0u16; 32];
+    let len = unsafe { GetClassNameW(hwnd, &mut buf) } as usize;
+    if is_tray_class(&buf[..len.min(buf.len())]) {
+        unsafe {
+            let _ = ShowWindow(hwnd, SW_HIDE);
+        }
     }
 }
 
@@ -279,7 +334,9 @@ pub fn enforce_hidden() {
 /// between, gives auto-hide up and says so in a box (« Une barre d'outils est déjà masquée sur ce côté de l'écran »,
 /// measured 2026-12-15). The hidden taskbar then keeps its space reserved.
 pub fn auto_hide_dropped() -> bool {
-    !QUITTING.load(Ordering::SeqCst) && matches!(CURRENT_MODE.load(Ordering::SeqCst), 1 | 2) && get_state() & ABS_AUTOHIDE == 0
+    let mode = CURRENT_MODE.load(Ordering::SeqCst);
+    let keep = mode == 2 && KEEP_SHOWN.load(Ordering::SeqCst);
+    !QUITTING.load(Ordering::SeqCst) && !keep && matches!(mode, 1 | 2) && get_state() & ABS_AUTOHIDE == 0
 }
 
 /// Closes that box, as its only button (OK) would: a dialog of Explorer's owned by one of its taskbars. Only meant for
@@ -381,6 +438,26 @@ fn shell_running() -> bool {
 mod tests {
     use super::*;
     use crate::win32::desktop_icons::{Layout, snapshot};
+
+    #[test]
+    fn only_taskbar_windows_are_hidden_when_shown() {
+        let w = |s: &str| s.encode_utf16().collect::<Vec<u16>>();
+        assert!(is_tray_class(&w("Shell_TrayWnd")));
+        assert!(is_tray_class(&w("Shell_SecondaryTrayWnd")));
+        assert!(!is_tray_class(&w("Shell_TrayWndX")));
+        assert!(!is_tray_class(&w("Progman")));
+    }
+
+    #[test]
+    fn a_reserving_dock_keeps_the_taskbar_always_shown() {
+        set_keep_shown(true);
+        assert_eq!(hidden_state(ABS_AUTOHIDE | ABS_ALWAYSONTOP), ABS_ALWAYSONTOP);
+        assert_eq!(hidden_state(ABS_AUTOHIDE), 0);
+        assert!(!set_keep_shown(true));
+        assert!(set_keep_shown(false));
+        assert_eq!(hidden_state(0), ABS_AUTOHIDE);
+        assert_eq!(hidden_state(ABS_ALWAYSONTOP), ABS_AUTOHIDE | ABS_ALWAYSONTOP);
+    }
 
     /// Each icon as its (column, row) cell: with « Align to grid » Explorer re-spaces the rows to the new height
     /// (149 -> 155 px seen here), so pixels change while the arrangement does not.

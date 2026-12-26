@@ -2593,6 +2593,7 @@ impl App {
     fn sync_bands(&self) {
         let Some(t) = self.taskbar.as_ref().filter(|t| t.hides()) else { return };
         let s = &self.settings;
+        t.keep_shown(s.keeps_taskbar_shown());
         let bands = if s.reserves_space() {
             self.bars
                 .iter()
@@ -3051,18 +3052,7 @@ impl App {
                 if on {
                     self.video_screens.push(mon);
                 }
-                // Always on screen, over maximized apps and games too, except over a fullscreen video.
-                // Lucent Stage has the screen for itself: the other floating widgets go too.
-                for p in &mut self.pinned {
-                    let s = p.panel.scale;
-                    let centre = (p.panel.pos.0 + (p.panel.card.0 as f64 * p.panel.sx() / 2.0) as i32, p.panel.pos.1 + (p.panel.card.1 as f64 * s / 2.0) as i32);
-                    let at = pinned::monitor_at(centre);
-                    if self.video_screens.contains(&at) && (p.notch || stage::covers(at)) {
-                        p.panel.hide();
-                    } else {
-                        p.panel.show();
-                    }
-                }
+                self.sync_notch_video();
                 if let Some(is) = &mut self.island {
                     is.sync_visible();
                 }
@@ -3261,7 +3251,8 @@ impl App {
         let thumb = widgets::data::text(m, "thumbnail");
         let dock_wanted = self.dock_ambiance_enabled(m);
         // The floating player always wants it (its glass takes the cover's colours), playing or paused.
-        if !(dock_wanted || self.island.is_some()) {
+        let notch_wanted = self.settings.dynamic_notch && self.settings.notch_bars != "off" && self.settings.notch_bars_color == "album" && self.pinned.iter().any(|p| p.notch);
+        if !(dock_wanted || notch_wanted || self.island.is_some()) {
             self.ambient_key.clear();
             self.ambient_cover_due = None;
             self.ambiance = Default::default();
@@ -3312,6 +3303,13 @@ impl App {
         }
         if let Some(is) = &mut self.island {
             is.apply("ambient:palette", serde_json::json!(cover.map(|cover| cover.palette)));
+        }
+        let palette = cover.map(|cover| cover.palette);
+        for p in self.pinned.iter_mut().filter(|p| p.notch) {
+            if p.palette != palette {
+                p.palette = palette;
+                p.panel.redraw();
+            }
         }
         if dock_changed {
             for p in &self.pinned {
@@ -3425,6 +3423,7 @@ impl App {
     fn open_pinned(&mut self, event_loop: &ActiveEventLoop, saved: &pinned::Saved) {
         let Some(size) = self.bars.first().map(|b| b.dock.size) else { return };
         let exclude = self.panels_excluded();
+        pinned::set_island(self.settings.notch_style != "notch", self.settings.island_gap as f32, self.settings.island_size as f32);
         match pinned::Pinned::new(event_loop, &mut self.gpus, saved, &size, self.lang, exclude) {
             Ok(p) => self.pinned.push(p),
             Err(e) => return eprintln!("lucent-obsidian: pinned widget {}: {e}", saved.item.widget),
@@ -3438,6 +3437,20 @@ impl App {
     }
 
     /// « Encoche dynamique » on: a notch exists (the media player when no widget was dropped there); off: it goes.
+    fn sync_notch_video(&mut self) {
+        let on_top = self.settings.notch_on_top;
+        for p in &mut self.pinned {
+            let s = p.panel.scale;
+            let centre = (p.panel.pos.0 + (p.panel.card.0 as f64 * p.panel.sx() / 2.0) as i32, p.panel.pos.1 + (p.panel.card.1 as f64 * s / 2.0) as i32);
+            let at = pinned::monitor_at(centre);
+            if self.video_screens.contains(&at) && ((p.notch && !on_top) || stage::covers(at)) {
+                p.panel.hide();
+            } else {
+                p.panel.show();
+            }
+        }
+    }
+
     fn sync_notch(&mut self, event_loop: &ActiveEventLoop) {
         let has = self.pinned.iter().any(|p| p.notch);
         if self.settings.dynamic_notch && !has {
@@ -3453,6 +3466,7 @@ impl App {
                 self.dock_back_all(&p);
             }
         }
+        self.sync_ambient();
         self.save_pinned();
         self.sync_demand();
     }
@@ -3468,6 +3482,7 @@ impl App {
     /// arrows switch them); the setting follows.
     fn hang_notch(&mut self, event_loop: &ActiveEventLoop, k: usize) {
         let Some(size) = self.bars.first().map(|b| b.dock.size) else { return };
+        pinned::set_island(self.settings.notch_style != "notch", self.settings.island_gap as f32, self.settings.island_size as f32);
         if let Some(j) = self.pinned.iter().position(|p| p.notch).filter(|&j| j != k) {
             let p = self.pinned.remove(k);
             let j = if j > k { j - 1 } else { j };
@@ -3541,6 +3556,9 @@ impl App {
         let pin = &mut self.pinned[k];
         pin.auto_hide = self.settings.notch_auto_hide;
         pin.cover = if notch { None } else { bar.dock.backdrop_thumb() };
+        if notch {
+            pin.palette = self.ambiance.current.as_ref().map(|c| c.palette);
+        }
         pin.panel.ambient = bar.dock.ambient;
         // The music widget stays opaque off the bar, no glass behind it (the notch is the bar's glass).
         // Over a game, no capture of the screen behind it unless asked for: it costs the game frames.
@@ -4118,6 +4136,30 @@ impl App {
                 p.panel.redraw();
             }
         }
+        if (new.notch_on_top, new.notch_force) != (old.notch_on_top, old.notch_force) {
+            overlay::set_notch_on_top(new.notch_on_top, new.notch_force);
+            self.sync_notch_video();
+        }
+        if new.update_checks != old.update_checks {
+            update::set_auto(new.update_checks);
+            if new.update_checks {
+                self.rt.spawn(update::check(self.host.clone()));
+            }
+        }
+        if (&new.notch_bars, &new.notch_bars_color) != (&old.notch_bars, &old.notch_bars_color) {
+            self.sync_ambient();
+            for p in self.pinned.iter().filter(|p| p.notch) {
+                p.panel.redraw();
+            }
+        }
+        if new.notch_style != old.notch_style || new.island_gap != old.island_gap || new.island_size != old.island_size {
+            pinned::set_island(new.notch_style != "notch", new.island_gap as f32, new.island_size as f32);
+            if let Some(size) = self.bars.first().map(|b| b.dock.size) {
+                for p in self.pinned.iter_mut().filter(|p| p.notch) {
+                    p.restyle(&size);
+                }
+            }
+        }
         // The diagnostics trail: whitelisted values, other keys by name only.
         lucent_core::diagnostics::settings_saved(&old, &new);
         // A command-line override (--theme, --frost, --lang) lasts until Settings changes that setting.
@@ -4314,7 +4356,7 @@ impl App {
         // Only while this run manages the taskbar (`--hide-taskbar`): given back, then taken in the new mode.
         if new.taskbar_mode != old.taskbar_mode && self.options.hide_taskbar {
             self.taskbar = None;
-            self.taskbar = shell::TaskbarGuard::arm(&new.taskbar_mode);
+            self.taskbar = shell::TaskbarGuard::arm(&new.taskbar_mode, new.keeps_taskbar_shown());
             if let Some(t) = &mut self.taskbar {
                 t.apply(self.bars.first().is_some_and(|b| b.shown && b.presented));
             }
@@ -4764,6 +4806,8 @@ impl ApplicationHandler<UserEvent> for App {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         static UPDATES: std::sync::Once = std::sync::Once::new();
         UPDATES.call_once(|| {
+            update::set_auto(self.settings.update_checks);
+            overlay::set_notch_on_top(self.settings.notch_on_top, self.settings.notch_force);
             self.rt.spawn(update::watch(self.host.clone()));
             // Live notification-area icons; its window exists only while the taskbar is replaced.
             lucent_core::win32::tray_host::start(self.host.clone());
@@ -6170,7 +6214,7 @@ fn main() {
     genie::set_title_bar_hook(settings.macos_window_animation);
 
     // Taskbar: unless `--keep-taskbar`, armed now (crash leftovers repaired, guardian up), applied once the dock shows.
-    let taskbar = if options.hide_taskbar { shell::TaskbarGuard::arm(&settings.taskbar_mode) } else { None };
+    let taskbar = if options.hide_taskbar { shell::TaskbarGuard::arm(&settings.taskbar_mode, settings.keeps_taskbar_shown()) } else { None };
 
     let event_loop = EventLoop::<UserEvent>::with_user_event().build().expect("event loop");
     event_loop.set_control_flow(ControlFlow::Wait);
