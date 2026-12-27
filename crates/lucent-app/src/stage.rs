@@ -212,7 +212,7 @@ unsafe fn run(host: HostRef, rt: tokio::runtime::Handle, lang: Lang) -> Result<(
                 quiet: None,
             })
         });
-        view.Navigate(&HSTRING::from(format!("https://{HOST}/index.html?lang={}", lang.code()))).map_err(text)?;
+        view.Navigate(&HSTRING::from(format!("https://{HOST}/index.html?lang={}&v={}", lang.code(), PAGE.bytes().fold(0u32, |h, b| h.wrapping_mul(31).wrapping_add(b as u32))))).map_err(text)?;
         let mut msg = MSG::default();
         while GetMessageW(&mut msg, None, 0, 0).as_bool() {
             let _ = TranslateMessage(&msg);

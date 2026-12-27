@@ -289,11 +289,30 @@ function pieces(chunk) {
   if (!CJK.test(chunk) || typeof Intl.Segmenter !== "function") return [chunk];
   const lang = KANA.test(chunk) ? "ja" : "zh", cut = cutters[lang] ??= new Intl.Segmenter(lang, { granularity: "word" }), out = [];
   for (const s of cut.segment(chunk)) {
-    const ending = lang === "ja" && /^\p{Script=Hiragana}$/u.test(s.segment) && CJK.test(out.at(-1) ?? "");
-    if ((!s.isWordLike || ending) && out.length) out[out.length - 1] += s.segment;
+    const ending = lang === "ja" && /^(?:\p{Script=Hiragana}$|[んっゃゅょぁぃぅぇぉンッャュョァィゥェォー])/u.test(s.segment) && CJK.test(out.at(-1) ?? "");
+    const tail = lang === "ja" && /^\p{Script=Hiragana}+$/u.test(s.segment) && /^\p{Script=Han}$/u.test(out.at(-1) ?? "");
+    if ((!s.isWordLike || ending || tail) && out.length) out[out.length - 1] += s.segment;
     else out.push(s.segment);
   }
   return out.length ? out : [chunk];
+}
+function heft(word) {
+  let n = 0;
+  for (const c of word) n += /\p{Script=Han}/u.test(c) ? 4 : /[ゃゅょぁぃぅぇぉャュョァィゥェォ]/u.test(c) ? 0 : KANA.test(c) || c === "ー" ? 2 : c.length;
+  return n;
+}
+const PACE = 85;
+function share(out, marks, next) {
+  const last = marks.length - 1, under = w => Math.max(0, marks.findLastIndex(m => m[1] <= w.from));
+  for (let a = 0, b; a < out.length; a = b) {
+    const k = under(out[a]);
+    for (b = a + 1; b < out.length && under(out[b]) === k;) b++;
+    const group = out.slice(a, b), size = w => heft(w.word) + (w.glue ? 0 : 1), total = group.reduce((n, w) => n + size(w), 0), from = marks[k][0];
+    let room = k < last ? marks[k + 1][0] - from : 0;
+    if (k >= last - 1 && room < total * PACE / 2) room = Math.max(room, Math.min(total * PACE, (next - from) * .85));
+    let n = 0;
+    for (const w of group) { w.at = from + room * n / total; n += size(w); }
+  }
 }
 function wordsOf(i) {
   const [start, text, marks] = lines[i], out = [];
@@ -303,12 +322,12 @@ function wordsOf(i) {
     ps.forEach((word, n) => { out.push({ word, from: bytes.encode(text.slice(0, at)).length, glue: n < ps.length - 1 }); at += word.length; });
   }
   if (marks.length) {
-    for (const w of out) w.at = (marks.findLast(m => m[1] <= w.from) || marks[0])[0];
+    share(out, marks, (lines[i + 1] || [start + 4000])[0]);
     const size = bytes.encode(text).length, end = marks.at(-1);
     out.forEach((w, n) => { w.rest = parts(w, marks, out[n + 1]?.at ?? (end[1] >= size ? end[0] : w.at)); });
   } else {
-    const size = w => w.word.length + (w.glue ? .5 : 2), total = out.reduce((n, w) => n + size(w), 0);
-    const room = Math.min(((lines[i + 1] || [start + 4000])[0] - start) * .85, total * 85);
+    const size = w => heft(w.word) + (w.glue ? .5 : 2), total = out.reduce((n, w) => n + size(w), 0);
+    const room = Math.min(((lines[i + 1] || [start + 4000])[0] - start) * .85, total * PACE);
     let n = 0;
     for (const w of out) { w.at = start + room * n / total; n += size(w); }
   }
