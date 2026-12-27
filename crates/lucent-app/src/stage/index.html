@@ -284,15 +284,30 @@ function seek(ms) {
 const bytes = new TextEncoder();
 /* [{word, at}] of line i. Timed words keep their time. Only the line timed: they share its time by their length, so they
    may lead or trail the voice inside the line, never across lines. */
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u, cutters = {};
+function pieces(chunk) {
+  if (!CJK.test(chunk) || typeof Intl.Segmenter !== "function") return [chunk];
+  const lang = KANA.test(chunk) ? "ja" : "zh", cut = cutters[lang] ??= new Intl.Segmenter(lang, { granularity: "word" }), out = [];
+  for (const s of cut.segment(chunk)) {
+    const ending = lang === "ja" && /^\p{Script=Hiragana}$/u.test(s.segment) && CJK.test(out.at(-1) ?? "");
+    if ((!s.isWordLike || ending) && out.length) out[out.length - 1] += s.segment;
+    else out.push(s.segment);
+  }
+  return out.length ? out : [chunk];
+}
 function wordsOf(i) {
   const [start, text, marks] = lines[i], out = [];
-  for (const m of text.matchAll(/\S+/g)) out.push({ word: m[0], from: bytes.encode(text.slice(0, m.index)).length });
+  for (const m of text.matchAll(/\S+/g)) {
+    const ps = pieces(m[0]);
+    let at = m.index;
+    ps.forEach((word, n) => { out.push({ word, from: bytes.encode(text.slice(0, at)).length, glue: n < ps.length - 1 }); at += word.length; });
+  }
   if (marks.length) {
     for (const w of out) w.at = (marks.findLast(m => m[1] <= w.from) || marks[0])[0];
     const size = bytes.encode(text).length, end = marks.at(-1);
     out.forEach((w, n) => { w.rest = parts(w, marks, out[n + 1]?.at ?? (end[1] >= size ? end[0] : w.at)); });
   } else {
-    const size = w => w.word.length + 2, total = out.reduce((n, w) => n + size(w), 0);
+    const size = w => w.word.length + (w.glue ? .5 : 2), total = out.reduce((n, w) => n + size(w), 0);
     const room = Math.min(((lines[i + 1] || [start + 4000])[0] - start) * .85, total * 85);
     let n = 0;
     for (const w of out) { w.at = start + room * n / total; n += size(w); }
@@ -349,7 +364,7 @@ function showLine(i) {
       w.el.textContent = w.word.slice(0, w.word.length - w.rest.reduce((n, p) => n + p.word.length, 0));
       w.el.append(...w.rest.map(p => { p.el = document.createElement("b"); p.el.textContent = p.word; if (p.held > 200) { p.el.className = "held"; p.el.style.setProperty("--held", p.held + "ms"); } return p.el; }));
     }
-    return [w.el, " "];
+    return w.glue ? [w.el] : [w.el, " "];
   }));
   sung = words.flatMap(w => [w, ...w.rest ?? []]);
   $("lyric").append(box);
