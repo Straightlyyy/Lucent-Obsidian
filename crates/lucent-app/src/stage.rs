@@ -35,6 +35,8 @@ use crate::widgets::act::{lyrics_key, report, track_lyrics};
 mod playlist;
 
 const PAGE: &str = include_str!("stage/index.html");
+const ROMAN: [(&str, &[u8]); 3] =
+    [("roman.js", include_bytes!("stage/roman.js")), ("roman-libs.js", include_bytes!("stage/roman-libs.js")), ("ja.bin", include_bytes!("stage/ja.bin"))];
 /// The page's own origin: a name that exists nowhere, served from a folder (YouTube refuses pages without an origin).
 const HOST: &str = "stage.lucent.example";
 /// The level of the music reaches the page this often (ms); the rest every `SLOW`th time.
@@ -163,6 +165,9 @@ unsafe fn run(host: HostRef, rt: tokio::runtime::Handle, lang: Lang) -> Result<(
         let dir = lucent_core::storage::db::data_dir().join("stage");
         std::fs::create_dir_all(dir.join("page")).map_err(text)?;
         std::fs::write(dir.join("page").join("index.html"), PAGE).map_err(text)?;
+        for (name, bytes) in ROMAN {
+            std::fs::write(dir.join("page").join(name), bytes).map_err(text)?;
+        }
 
         let hwnd = window()?;
         let _close = Close(hwnd);
@@ -212,7 +217,7 @@ unsafe fn run(host: HostRef, rt: tokio::runtime::Handle, lang: Lang) -> Result<(
                 quiet: None,
             })
         });
-        view.Navigate(&HSTRING::from(format!("https://{HOST}/index.html?lang={}&v={}", lang.code(), PAGE.bytes().fold(0u32, |h, b| h.wrapping_mul(31).wrapping_add(b as u32))))).map_err(text)?;
+        view.Navigate(&HSTRING::from(format!("https://{HOST}/index.html?lang={}&v={}", lang.code(), PAGE.bytes().chain(ROMAN[0].1.iter().copied()).fold(0u32, |h, b| h.wrapping_mul(31).wrapping_add(b as u32))))).map_err(text)?;
         let mut msg = MSG::default();
         while GetMessageW(&mut msg, None, 0, 0).as_bool() {
             let _ = TranslateMessage(&msg);
@@ -799,6 +804,7 @@ impl Stage {
             "list": bi(lang, "Liste des titres", "Song list"),
             "lyrics": bi(lang, "Paroles", "Lyrics"),
             "clip": bi(lang, "Clip vidéo", "Music video"),
+            "roman": bi(lang, "Prononciation en lettres latines", "Romanized words"),
             "shift": bi(lang, "Maj + ← / → : décaler le clip", "Shift + ← / →: shift the video"),
         })
     }

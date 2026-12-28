@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.youtube.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob: https://*.googleusercontent.com https://*.ytimg.com https://*.dzcdn.net">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://www.youtube.com; connect-src 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob: https://*.googleusercontent.com https://*.ytimg.com https://*.dzcdn.net">
 <meta name="referrer" content="origin">
 <title>Lucent Obsidian</title>
 <style>
@@ -102,6 +102,8 @@ body:not(.in) #glass i { opacity: .004; }
 /* Held long: it lights up for as long as it is sung (`--held`), so that a slow word flows instead of coming in jumps. */
 #lyric b.held.on { transition: opacity var(--held) linear, transform max(.45s, var(--held)) cubic-bezier(.2, 1.4, .4, 1); }
 #lyric .calm b { transform: none; transition: opacity .6s ease-out; }
+#lyric .roman span { vertical-align: top; }
+#lyric i { display: block; margin-bottom: .45em; padding: 0 .35em; font: 600 .35em/1.3 "Segoe UI Variable Text", "Segoe UI", sans-serif; letter-spacing: .01em; white-space: nowrap; opacity: .86; text-shadow: 0 1px 2px rgb(0 0 0 / .8), 0 0 10px rgb(0 0 0 / .5); }
 /* A party: each word flies in from anywhere, crooked, some bigger or in the cover's colour (`showLine` draws lots). */
 #lyric .festive { word-spacing: .18em; }
 #lyric .festive span { transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(.55); transition: opacity .12s, transform .5s cubic-bezier(.2, 1.5, .35, 1), filter .16s; }
@@ -143,6 +145,7 @@ button.song:focus-visible { outline: 2px solid var(--a); outline-offset: -2px; }
 #bar { position: absolute; bottom: var(--foot); left: 50%; translate: -50% 0; width: min(1090px, 94vw); display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px) minmax(0, 1fr); align-items: center; gap: 22px; padding: 10px 16px 10px 10px; border-radius: 18px; background: rgb(255 255 255 / .17); backdrop-filter: blur(26px) saturate(1.35) brightness(.74); border: 1px solid rgb(255 255 255 / .2); box-shadow: 0 10px 34px rgb(0 0 0 / .26); transition: opacity .3s, transform .3s; }
 .still #bar { opacity: 0; transform: translateY(10px); pointer-events: none; }
 #bar button { flex: none; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 10px; background: none; color: #fff; display: grid; place-items: center; cursor: pointer; }
+#troman { font: 700 13px/1 "Segoe UI", "Yu Gothic UI", sans-serif; letter-spacing: -.02em; }
 #bar button:hover { background: rgb(255 255 255 / .14); }
 #bar button:active { transform: scale(.93); }
 #bar :focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
@@ -252,6 +255,7 @@ button.song:focus-visible { outline: 2px solid var(--a); outline-offset: -2px; }
     <input id="volume" type="range" min="0" max="100" value="0" disabled>
     <button id="tclip"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path class="f" d="M10.500 9.500v5l4-2.500z"/></svg></button>
     <button id="twords"><svg viewBox="0 0 24 24"><path d="M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-4.500L9 21v-4H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><path d="M9 9v3M15 9v3" stroke-width="2.600"/></svg></button>
+    <button id="troman">あa</button>
     <button id="tlist"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
     <button id="tfont"><svg viewBox="0 0 24 24"><path d="M3 19 9 5l6 14M5.200 14.500h7.600"/><circle cx="18.500" cy="16" r="2.700"/><path d="M21.200 13v6"/></svg></button>
     <button id="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
@@ -287,14 +291,24 @@ const bytes = new TextEncoder();
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u, cutters = {};
 function pieces(chunk) {
   if (!CJK.test(chunk) || typeof Intl.Segmenter !== "function") return [chunk];
-  const lang = KANA.test(chunk) ? "ja" : "zh", cut = cutters[lang] ??= new Intl.Segmenter(lang, { granularity: "word" }), out = [];
+  const lang = tongue === "ja" || KANA.test(chunk) ? "ja" : "zh", cut = cutters[lang] ??= new Intl.Segmenter(lang, { granularity: "word" }), out = [];
   for (const s of cut.segment(chunk)) {
     const ending = lang === "ja" && /^(?:\p{Script=Hiragana}$|[んっゃゅょぁぃぅぇぉンッャュョァィゥェォー])/u.test(s.segment) && CJK.test(out.at(-1) ?? "");
-    const tail = lang === "ja" && /^\p{Script=Hiragana}+$/u.test(s.segment) && /^\p{Script=Han}$/u.test(out.at(-1) ?? "");
+    const tail = lang === "ja" && /^(?:\p{Script=Hiragana}+$|\p{Script=Han})/u.test(s.segment) && /^\p{Script=Han}$/u.test(out.at(-1) ?? "");
     if ((!s.isWordLike || ending || tail) && out.length) out[out.length - 1] += s.segment;
     else out.push(s.segment);
   }
   return out.length ? out : [chunk];
+}
+let tongue = "", reader = null;
+function tongueOf() {
+  const all = lines.map(l => l[1]).join(""), n = script => all.match(new RegExp(`\\p{Script=${script}}`, "gu"))?.length ?? 0;
+  const kana = n("Hiragana") + n("Katakana"), han = n("Han");
+  return kana + han > 0 ? (kana * 10 >= han ? "ja" : "zh") : n("Hangul") ? "ko" : "";
+}
+function romans() {
+  if (!on.roman || !tongue) return;
+  import("./roman.js" + location.search).then(async m => { await m.ready(tongue); reader = m; line = -2; }).catch(e => console.error(e));
 }
 function heft(word) {
   let n = 0;
@@ -319,7 +333,7 @@ function wordsOf(i) {
   for (const m of text.matchAll(/\S+/g)) {
     const ps = pieces(m[0]);
     let at = m.index;
-    ps.forEach((word, n) => { out.push({ word, from: bytes.encode(text.slice(0, at)).length, glue: n < ps.length - 1 }); at += word.length; });
+    ps.forEach((word, n) => { out.push({ word, pos: at, from: bytes.encode(text.slice(0, at)).length, glue: n < ps.length - 1 }); at += word.length; });
   }
   if (marks.length) {
     share(out, marks, (lines[i + 1] || [start + 4000])[0]);
@@ -378,11 +392,14 @@ function showLine(i) {
   const n = lines[i][1].length, box = verse = document.createElement("div");
   box.className = "verse " + (slow.matches ? "" : mood); box.dir = "auto"; box.dataset.words = words.map(w => w.word).join();
   box.style.fontSize = n < 34 ? "" : n < 60 ? "7.200vh" : "5.600vh";
-  box.append(...words.flatMap(w => { w.el = document.createElement("span"); w.el.textContent = w.word;
+  const notes = on.roman && reader && tongue ? reader.read(lines[i][1], words.map(w => [w.pos, w.pos + w.word.length]), tongue) : [];
+  if (notes.some(Boolean)) { box.classList.add("roman"); if (n >= 20 && n < 34) box.style.fontSize = "7.6vh"; }
+  box.append(...words.flatMap((w, k) => { w.el = document.createElement("span"); w.el.textContent = w.word;
     if (w.rest?.length) {
       w.el.textContent = w.word.slice(0, w.word.length - w.rest.reduce((n, p) => n + p.word.length, 0));
       w.el.append(...w.rest.map(p => { p.el = document.createElement("b"); p.el.textContent = p.word; if (p.held > 200) { p.el.className = "held"; p.el.style.setProperty("--held", p.held + "ms"); } return p.el; }));
     }
+    if (notes[k]) { const e = document.createElement("i"); e.textContent = notes[k]; w.el.append(e); }
     return w.glue ? [w.el] : [w.el, " "];
   }));
   sung = words.flatMap(w => [w, ...w.rest ?? []]);
@@ -448,7 +465,7 @@ let glow = 0, bars = [];
 /* ---- The video, silent, held on the song ---- */
 let player = null, ready = false, which = 0, running = false, jumped = 0, lead = .25, learn = false, fresh = true, clear = 0, seen = 0, stop;
 const pref = (k, d) => localStorage.getItem(k) ?? d;
-const on = { list: pref("list", "1") === "1", words: pref("words", "1") === "1", clip: pref("clip", "1") === "1" };
+const on = { list: pref("list", "1") === "1", words: pref("words", "1") === "1", clip: pref("clip", "1") === "1", roman: pref("roman", "0") === "1" };
 const nudge = id => Number(pref("nudge:" + id, 0));
 function loadApi() {
   if (player || document.querySelector("script[src]")) return;
@@ -815,21 +832,22 @@ function fonts() {
     return f;
   }));
 }
-addEventListener("storage", e => { if (e.key?.startsWith("font:")) fonts(); if (e.key === "clock:at") moved(); if (e.key === "clock:size") stretch(...e.newValue.split(",").map(Number)); });
+addEventListener("storage", e => { if (e.key === "roman") { on.roman = e.newValue === "1"; buttons(); line = -2; romans(); } if (e.key?.startsWith("font:")) fonts(); if (e.key === "clock:at") moved(); if (e.key === "clock:size") stretch(...e.newValue.split(",").map(Number)); });
 function buttons() {
   const p = playing(), name = (id, t) => { $(id).title = t || ""; $(id).setAttribute("aria-label", t || ""); };
   $("play").style.display = p ? "none" : ""; $("pause").style.display = p ? "" : "none";
   name("toggle", p ? T.pause : T.play); name("previous", T.previous); name("next", T.next); name("shuffle", T.shuffle); name("like", T.like); name("never", T.never); name("repeat", T.repeat);
-  name("tlist", T.list); name("twords", T.lyrics); name("tclip", T.clip && T.clip + "\n" + T.shift); name("tfont", T.font); name("close", T.close); name("seek", T.seek); name("volume", T.volume);
+  name("tlist", T.list); name("twords", T.lyrics); name("tclip", T.clip && T.clip + "\n" + T.shift); name("troman", T.roman); name("tfont", T.font); name("close", T.close); name("seek", T.seek); name("volume", T.volume);
   $("previous").disabled = !S.canPrevious; $("next").disabled = !S.canNext; $("seek").disabled = !S.canSeek;
   $("shuffle").disabled = S.shuffle == null; $("shuffle").ariaPressed = !!S.shuffle;
   $("repeat").disabled = S.repeat == null; $("repeat").ariaPressed = !!S.repeat; $("one").style.display = S.repeat === 1 ? "" : "none";
-  $("tlist").ariaPressed = on.list; $("twords").ariaPressed = on.words; $("tclip").ariaPressed = on.clip;
+  $("tlist").ariaPressed = on.list; $("twords").ariaPressed = on.words; $("tclip").ariaPressed = on.clip; $("troman").ariaPressed = on.roman;
   cls.toggle("list-off", !on.list); cls.toggle("words-off", !on.words);
 }
 function flip(k) {
   on[k] = !on[k]; localStorage.setItem(k, on[k] ? "1" : "0"); buttons();
   if (k === "clip") startClip();
+  if (k === "roman") { line = -2; romans(); }
 }
 let noteOff;
 function note(t, undo) {
@@ -961,7 +979,7 @@ function hear(m) {
   if (m.history) songs = m.history;
   if ("queue" in m && m.key === key) { queue = m.queue; $("like").hidden = !m.like; }
   if ("playlist" in m && m.key === key) { from = m.playlist; playlist(); }
-  if (m.lyrics && m.key === key) { lines = m.lyrics.map(l => [l[0], l[1], l[2] || []]); starts = lines.map((_, i) => comes(i)); line = -2; }
+  if (m.lyrics && m.key === key) { lines = m.lyrics.map(l => [l[0], l[1], l[2] || []]); tongue = tongueOf(); romans(); starts = lines.map((_, i) => comes(i)); line = -2; }
   if ("mood" in m && m.key === key) mood = m.mood; // from the next line on
   if (m.clips && m.key === key) { clips = m.clips; which = 0; startClip(); }
   if (m.setup || m.state || m.cover) { track(); buttons(); }
@@ -994,7 +1012,7 @@ $("never").onclick = () => {
 $("playlist").onclick = () => about($("about").hidden);
 $("iname").onchange = e => { if (!from) return; from.name = e.target.value.trim(); ask("name", { name: from.name }); playlist(); };
 $("about").onsubmit = e => { e.preventDefault(); $("iname").blur(); about(false); $("playlist").focus(); };
-$("tlist").onclick = () => flip("list"); $("twords").onclick = () => flip("words"); $("tclip").onclick = () => flip("clip");
+$("tlist").onclick = () => flip("list"); $("twords").onclick = () => flip("words"); $("tclip").onclick = () => flip("clip"); $("troman").onclick = () => flip("roman");
 let leaving = false;
 const quit = () => { if (leaving) return; leaving = true; cls.remove("open"); setTimeout(() => say("close"), 440); };
 $("close").onclick = quit;

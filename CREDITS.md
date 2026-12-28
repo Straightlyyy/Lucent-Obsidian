@@ -25,3 +25,6 @@ crate, rusqlite, reqwest and the others). `vendor/glyphon` is a patched copy of
 License (`crates/lucent-render/fonts/Inter-LICENSE.txt`). Glyphs come from [Lucide](https://lucide.dev) (ISC).
 Brand logos belong to their owners. The MiniMax tile uses the waveform from the official MiniMax Brand VI logo
 asset pack (https://www.minimax.io/brand-vi), normalised to the 24-unit artboard.
+
+Stage's romanized words use a repacked mecab-ipadic dictionary, pinyin-pro (MIT) and es-hangul (MIT): their notices are in
+`crates/lucent-app/src/stage/ROMAN-LICENSES.txt`.
