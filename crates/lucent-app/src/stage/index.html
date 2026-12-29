@@ -102,6 +102,12 @@ body:not(.in) #glass i { opacity: .004; }
 /* Held long: it lights up for as long as it is sung (`--held`), so that a slow word flows instead of coming in jumps. */
 #lyric b.held.on { transition: opacity var(--held) linear, transform max(.45s, var(--held)) cubic-bezier(.2, 1.4, .4, 1); }
 #lyric .calm b { transform: none; transition: opacity .6s ease-out; }
+#lyric span.long { white-space: nowrap; transform-origin: 50% 80%; }
+#lyric b.x { font-size: var(--s, 1em); line-height: 0; transform: translate(-.35em, .12em) scale(.4); transition: opacity .09s, transform .42s cubic-bezier(.2, 1.9, .4, 1); }
+#lyric b.x.soon:not(.on) { opacity: 0; }
+#lyric b.dash { margin-inline-start: -.17em; }
+#lyric b.x.on { transform: translateY(var(--w, 0)); }
+#lyric .calm b.x { transform: none; transition: opacity .45s ease-out; }
 #lyric .roman span { vertical-align: top; }
 #lyric i { display: block; margin-bottom: .45em; padding: 0 .35em; font: 600 .35em/1.3 "Segoe UI Variable Text", "Segoe UI", sans-serif; letter-spacing: .01em; white-space: nowrap; opacity: .86; text-shadow: 0 1px 2px rgb(0 0 0 / .8), 0 0 10px rgb(0 0 0 / .5); }
 /* A party: each word flies in from anywhere, crooked, some bigger or in the cover's colour (`showLine` draws lots). */
@@ -144,7 +150,9 @@ body:not(.in) #glass i { opacity: .004; }
 #lyric .calm span { transform: translateY(.14em); filter: blur(3px); transition: opacity .75s ease-out, transform 1s cubic-bezier(.16, 1, .3, 1), filter .75s ease-out; }
 #lyric .calm span.soon:not(.on) { opacity: .1; transform: translateY(.14em); filter: blur(3px); }
 #lyric .calm span.on { transform: none; filter: none; }
-.words-off #lyric { display: none; }
+.words-off :is(#lyric, #wave) { display: none; }
+#wave { position: absolute; left: 0; top: 34vh; width: 100vw; height: 44vh; translate: 0 var(--down, 0px); opacity: 0; transform: scaleY(.15); transition: opacity .55s ease-out, transform .7s cubic-bezier(.2, 1.3, .4, 1), translate .5s cubic-bezier(.16, 1, .3, 1); pointer-events: none; }
+#wave.on { opacity: .92; transform: none; }
 
 /* The playing song in the middle, the next ones above it, the last ones under it, smaller and further back as they go.
    `place` sets each one's `transform` and `opacity`. */
@@ -260,6 +268,7 @@ button.song:focus-visible { outline: 2px solid var(--a); outline-offset: -2px; }
 <div id="shade" class="fill"></div>
 <i id="dust" aria-hidden="true"></i>
 <div id="clock" tabindex="0"><div id="date"></div><div id="time"></div><div id="glass" aria-hidden="true"><i></i><i></i><i></i></div><b id="pull" aria-hidden="true"></b></div>
+<canvas id="wave" aria-hidden="true"></canvas>
 <div id="lyric"></div>
 <section id="list"><div id="songs"></div></section>
 <button id="playlist" type="button" aria-expanded="false" aria-controls="about" hidden><span id="pcover"></span><strong id="pname" dir="auto"></strong></button>
@@ -419,16 +428,17 @@ function hues(all) {
   ks.forEach((k, n) => { const h = n && PAIR.get(ks[n - 1] + " " + k); if (h) out[n - 1] = out[n] = h; });
   return out;
 }
-let facts = { seen: new Map(), title: new Set(), lines: 1, spoken: {} };
+let facts = { seen: new Map(), title: new Set(), lines: 1, spoken: {}, usual: 0 };
 const plain = w => w.normalize("NFC").toLowerCase().replaceAll("’", "'").replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}]+$/gu, "");
 const root = w => { const k = plain(w); return CJK.test(k) ? k.replace(/(?<=[\p{Script=Han}\p{Script=Katakana}ー])\p{Script=Hiragana}+$/u, "") : k.replace(/'s$|s$/, ""); };
 function study() {
   const seen = new Map(), sung = lines.filter(l => /\p{L}/u.test(l[1]));
   for (const l of sung) for (const k of new Set((l[1].match(/\S+/g) || []).flatMap(pieces).map(root))) seen.set(k, (seen.get(k) || 0) + 1);
   const title = (S.title || "").replace(/[(\[（【].*$| - .*$|\b(?:feat|ft)\b.*$/i, "");
+  const gaps = sung.flatMap(l => l[2].slice(1).map((m, n) => m[0] - l[2][n][0])).filter(g => g > 0).sort((a, b) => a - b), usual = gaps.length > 8 ? gaps[gaps.length >> 1] : 0;
   const spoken = tally(sung.map(l => l[1]).join(" ")), most = Math.max(1, ...Object.values(spoken));
   for (const l in spoken) spoken[l] = spoken[l] / most * .9;
-  facts = { seen, title: new Set((title.match(/\S+/g) || []).flatMap(pieces).map(root).filter(Boolean)), lines: sung.length || 1, spoken };
+  facts = { seen, title: new Set((title.match(/\S+/g) || []).flatMap(pieces).map(root).filter(Boolean)), lines: sung.length || 1, spoken, usual };
 }
 const common = k => Object.values(PLAIN).some(p => p.has(k));
 function worth(w, n, all, usual, hue) {
@@ -476,6 +486,29 @@ function share(out, marks, next) {
     for (const w of group) { w.at = from + room * n / total; n += size(w); }
   }
 }
+const VOCAL = /^(?:o+h*|a+h*|wo+a*h*|who+a+h*|e+h+|he+y+|ye+a+h*|na+|la+|da+|u+h*|ho+|no+|go+|a+y+|yo+|m+|アー*|ああ*ー*|おお*ー*|うう*ー*|ラー*|아+|오+|우+|예+|워+|啊+|哦+|噢+)$/iu;
+function longer(c, zh) {
+  const at = c.codePointAt(0) - 0xac00;
+  if (at >= 0 && at < 11172) return String.fromCodePoint(0xac00 + 11 * 588 + Math.floor(at % 588 / 28) * 28);
+  return CJK.test(c) || c === "ー" ? zh ? "～" : "ー" : c;
+}
+function sustain(w, until, within) {
+  if (/\p{Script=Arabic}|\p{Script=Hebrew}|\p{Script=Devanagari}/u.test(w.word)) return;
+  const [, body, tail] = w.word.match(/^(.*?[\p{L}ー～])([^\p{L}ー～]*)$/u) ?? [];
+  if (!body) return;
+  const held = until - w.at, usual = Math.min(facts.usual * 2.2, 1600), enough = Math.max(700 + 70 * heft(body) + (within ? 250 : 0), usual);
+  if (held < enough) return;
+  const last = [...body].at(-1), run = body.match(new RegExp(`${last}*$`, "iu"))[0].length, from = (w.rest?.at(-1)?.at ?? w.at) + 220;
+  const loud = run >= 3 ? run - 1 : 0, more = Math.max(loud, Math.min(CJK.test(last) || HANGUL.test(last) ? 6 : 8, Math.max(2, Math.round((until - from) / 190))));
+  const to = Math.max(from + 40 * more, w.at + held * .88), step = (to - from) / more, one = longer(last, tongue === "zh");
+  w.long = { held, from, to, tail: tail || "", spare: loud, more: Array.from({ length: more }, (_, n) => ({ word: loud ? last : one, at: from + step * n, x: n + 1 })) };
+}
+function swell(w, ms) {
+  const { held } = w.long, t = (ms - w.at) / 1000, end = held / 1000, most = (mood === "calm" ? .04 : .05 + .09 * Math.min(1, (held - 800) / 2400));
+  if (t <= 0 || t > end + 1.2) return 1;
+  const up = 1 - (1 - Math.min(1, t / end)) ** 2;
+  return 1 + most * (t <= end ? up : Math.exp(-7 * (t - end)) * Math.cos(11 * (t - end)));
+}
 function wordsOf(i) {
   const [start, text, marks] = lines[i], out = [];
   for (const m of text.matchAll(/\S+/g)) {
@@ -486,12 +519,18 @@ function wordsOf(i) {
   if (marks.length) {
     share(out, marks, (lines[i + 1] || [start + 4000])[0]);
     const size = bytes.encode(text).length, end = marks.at(-1);
-    out.forEach((w, n) => { w.rest = parts(w, marks, out[n + 1]?.at ?? (end[1] >= size ? end[0] : w.at)); });
+    out.forEach((w, n) => {
+      const until = out[n + 1]?.at ?? (end[1] >= size ? end[0] : w.at);
+      w.rest = parts(w, marks, until);
+      sustain(w, until, n < out.length - 1 && !out[n].glue);
+    });
   } else {
     const size = w => heft(w.word) + (w.glue ? .5 : 2), total = out.reduce((n, w) => n + size(w), 0);
     const room = Math.min(((lines[i + 1] || [start + 4000])[0] - start) * .85, total * PACE);
     let n = 0;
     for (const w of out) { w.at = start + room * n / total; n += size(w); }
+    const w = out.at(-1), next = (lines[i + 1] || [start + 4000])[0];
+    if (w && next - w.at >= 1600 && VOCAL.test(plain(w.word))) sustain(w, w.at + Math.min((next - w.at) * .62, 2400), false);
   }
   return out;
 }
@@ -529,6 +568,31 @@ function comes(i) {
   const at = lines[i][0], w = i ? wordsOf(i - 1).at(-1) : null, last = w?.rest?.at(-1)?.at ?? w?.at ?? 0;
   return Math.min(at - RISE, Math.max(at - GLIDE, last + READ));
 }
+function lengthen(w) {
+  const { tail, spare, more } = w.long, end = w.rest?.length ? w.rest.at(-1).el : w.el;
+  end.firstChild.data = end.firstChild.data.slice(0, end.firstChild.data.length - tail.length - spare);
+  w.el.classList.add("long");
+  if (tail) more.push({ word: tail, at: more.at(-1).at, x: 0 });
+  w.el.append(...more.map(p => {
+    p.el = document.createElement("b"); p.el.textContent = p.word; p.el.className = "x";
+    if (p.x) { p.el.style.setProperty("--s", (1 + Math.min(.3, .042 * p.x)).toFixed(3) + "em"); p.el.style.setProperty("--w", (Math.sin(p.x * 1.1) * .045).toFixed(3) + "em"); }
+    if (/[ー～]/.test(p.word)) { p.el.classList.add("dash"); p.el.style.setProperty("--s", "1em"); p.el.style.setProperty("--w", "0em"); }
+    return p.el;
+  }));
+}
+function spread(w, box) {
+  const { more, from, to } = w.long, letters = () => more.filter(p => p.x);
+  while (w.el.offsetWidth > box.clientWidth * .86 && letters().length > 2) { const p = letters().at(-1); p.el.remove(); more.splice(more.indexOf(p), 1); }
+  const n = letters().length;
+  more.forEach((p, k) => p.at = from + (to - from) * Math.min(k, n - 1) / n);
+  w.long.wide = more.reduce((a, p) => a + p.el.offsetWidth, 0);
+  const row = words.filter(o => Math.abs(o.el.offsetTop + o.el.offsetHeight - w.el.offsetTop - w.el.offsetHeight) < w.el.offsetHeight / 2);
+  w.long.row = row.at(-1) === w ? row : [];
+}
+function centre(w, ms) {
+  const { row, wide, from, to } = w.long, left = 1 - Math.min(1, Math.max(0, (ms - from + 160) / (to - from + 160))), by = (wide * left / 2).toFixed(1) + "px";
+  for (const o of row) if (o.el.style.translate !== by) o.el.style.translate = by;
+}
 function paint(w, hue) {
   if (hue === "tint") return w.el.classList.add("tint");
   const head = document.createElement("em");
@@ -546,7 +610,7 @@ function showLine(i) {
   if (old && again && words.map(w => w.word).join() === old.dataset.words) old.remove();
   else if (old) slide(old, [{}, { opacity: 0, offset: .75 }, { opacity: 0, transform: "translateY(-10vh)", filter: "blur(5px)" }], old.matches(".calm") ? 1000 : 620, "cubic-bezier(.3, 0, .2, 1)").onfinish = () => old.remove();
   if (!words.length) return;
-  const n = lines[i][1].length, box = verse = document.createElement("div");
+  const n = lines[i][1].length + words.reduce((n, w) => n + (w.long ? (w.long.more.length - w.long.spare) * .6 : 0), 0), box = verse = document.createElement("div");
   box.className = "verse " + (slow.matches ? "" : mood); box.dir = "auto"; box.dataset.words = words.map(w => w.word).join();
   box.style.fontSize = n < 34 ? "" : n < 60 ? "7.200vh" : "5.600vh";
   const notes = on.roman && reader && tongue ? reader.read(lines[i][1], words.map(w => [w.pos, w.pos + w.word.length]), tongue) : [];
@@ -558,12 +622,14 @@ function showLine(i) {
       w.el.textContent = w.word.slice(0, w.word.length - w.rest.reduce((n, p) => n + p.word.length, 0));
       w.el.append(...w.rest.map(p => { p.el = document.createElement("b"); p.el.textContent = p.word; if (p.held > 200) { p.el.className = "held"; p.el.style.setProperty("--held", p.held + "ms"); } return p.el; }));
     }
+    if (w.long) lengthen(w);
     if (bright.has(k)) paint(w, bright.get(k));
     if (notes[k]) { const e = document.createElement("i"); e.textContent = notes[k]; w.el.append(e); }
     return w.glue ? [w.el] : [w.el, " "];
   }));
-  sung = words.flatMap(w => [w, ...w.rest ?? []]);
   $("lyric").append(box);
+  for (const w of words) if (w.long) spread(w, box);
+  sung = words.flatMap(w => [w, ...w.rest ?? [], ...w.long?.more ?? []]);
   // A shallow arch: the further from the middle, the more tilted and the lower.
   const mid = box.clientWidth / 2;
   for (const w of words) {
@@ -576,6 +642,67 @@ function showLine(i) {
     for (const k in lots) w.el.style.setProperty("--" + k, lots[k]);
   }
 }
+let known = false, heard = [], low = .1, high = .5, waving = 0;
+function hush() {
+  if (!lines.some(l => l[1].trim())) return;
+  const out = [];
+  lines.forEach((l, i) => {
+    out.push(l);
+    if (!l[1].trim()) return;
+    const w = wordsOf(i).at(-1), end = Math.max(l[2].at(-1)?.[0] ?? 0, w?.long?.more.at(-1).at ?? 0, w?.rest?.at(-1)?.at ?? 0, w?.at ?? l[0]) + 2200, next = lines[i + 1]?.[0] ?? (S.durationMs || end + 6000);
+    if (next - end >= 5000) out.push([end, "", []]);
+  });
+  lines = out;
+}
+function quiet(ms) {
+  if (!known || !on.words) return false;
+  if (!lines.some(l => l[1].trim())) return true;
+  if (lines[line]?.[1].trim()) return false;
+  const from = line < 0 ? 0 : lines[line][0], to = starts[line + 1] ?? (S.durationMs || Infinity);
+  return to - from >= 4500 && ms > from + 350 && ms < to - 450;
+}
+function listen(v) {
+  high = Math.max(high * .9985, v, .08); low = Math.min(low + (high - low) * .0015, v);
+  const was = heard.at(-1)?.v ?? 0, now = Math.max(0, (v - low) / Math.max(.04, high - low)) ** 1.35;
+  heard.push({ at: performance.now(), v: now, body: (heard.at(-1)?.body ?? 0) * .93 + now * .07, hit: Math.max(0, now - was), seed: Math.random() });
+  if (heard.length > 160) heard.splice(0, 60);
+}
+const grain = (seed, n) => { const x = Math.sin(seed * 9301 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
+function waves(ms) {
+  const e = $("wave"), show = quiet(ms), now = performance.now();
+  e.classList.toggle("on", show);
+  if (show) waving = now + 700;
+  if (now > waving) return false;
+  const k = Math.min(devicePixelRatio || 1, 1.5), W = Math.round(e.clientWidth * k), H = Math.round(e.clientHeight * k);
+  if (!W || !H) return false;
+  if (e.width !== W || e.height !== H) { e.width = W; e.height = H; }
+  const c = e.getContext("2d"), mid = W / 2, base = H / 2, span = 2100, side = [], step = 4 * k, count = Math.ceil(mid / step);
+  let j = heard.length - 1;
+  for (let n = 0; n <= count; n++) {
+    const u = n / count, at = now - 45 - u * span;
+    while (j > 0 && heard[j].at > at) j--;
+    const a = heard[j], b = heard[j + 1] ?? a, gone = a ? Math.min(1, Math.max(0, (at - a.at) / Math.max(1, (b?.at ?? at) - a.at))) : 0;
+    const v = a && at - a.at < 400 ? a.v + (b.v - a.v) * gone : 0, hit = a && at - a.at < 400 ? Math.max(a.hit, b.hit * gone) : 0;
+    const cell = Math.floor((at - (a?.at ?? 0)) / 9), taper = (1 - u) ** .55, heart = .34 + .66 * Math.exp(-((u / .2) ** 2));
+    const tall = q => { const g = grain(a?.seed ?? 0, cell + q), x = .012 + taper * (v * heart * (.42 + .3 * g) + (a && v ? a.body : 0) * heart * (.5 + .25 * g) + hit * (.35 + .65 * grain(a?.seed ?? 0, q)) + (g > .9 ? v * .3 : 0)); return (1 - Math.exp(-1.25 * x)) * base * .98; };
+    side.push([tall(0), tall(57)]);
+  }
+  const line = u => Math.min(1, (1 - u) * 14);
+  const shape = (dx, grow) => {
+    c.beginPath(); c.moveTo(mid - count * step + dx, base);
+    for (let n = count; n >= -count; n--) { const s = side[Math.abs(n)]; c.lineTo(mid - n * step + dx, base - Math.min(base, s[0] * grow * line(Math.abs(n) / count))); }
+    for (let n = -count; n <= count; n++) { const s = side[Math.abs(n)]; c.lineTo(mid - n * step + dx, base + Math.min(base, s[1] * grow * line(Math.abs(n) / count))); }
+    c.closePath(); c.fill();
+  };
+  const split = (1.6 + 9 * Math.min(1, heard.at(-1)?.hit ?? 0)) * k;
+  c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, W, H);
+  c.globalAlpha = .2; c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--pop") || "#fff"; shape(0, 1.35);
+  c.globalAlpha = 1; c.globalCompositeOperation = "lighter";
+  c.fillStyle = "#ff0030"; shape(-split, 1); c.fillStyle = "#00ff20"; shape(0, 1); c.fillStyle = "#0030ff"; shape(split, 1);
+  c.globalCompositeOperation = "destination-out"; c.fillStyle = "rgb(0 0 0 / .62)";
+  for (let y = 0; y < H; y += Math.round(8 * k)) c.fillRect(0, y, W, Math.round(3 * k));
+  return true;
+}
 let idle = false; // the wallpaper while windows hide it: nothing moves
 const mmss = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), two = n => String(n).padStart(2, "0"); return h ? `${h}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`; };
 function frame() {
@@ -587,6 +714,13 @@ function frame() {
     w.el.classList.toggle("on", w.at - (mood === "calm" ? 200 : RISE) <= ms); // a slow fade starts earlier
     w.el.classList.toggle("soon", w.at - SOON <= ms && (!n || sung[n - 1].at - RISE <= ms)); // one at a time
   });
+  let swelling = false;
+  if (!slow.matches) for (const w of words) if (w.long) {
+    centre(w, ms);
+    const by = swell(w, ms).toFixed(3);
+    if (w.el.style.scale !== by) { w.el.style.scale = by; swelling = playing(); }
+  }
+  if (waves(ms)) swelling = playing() || swelling;
   if (!T.wall && S.durationMs && !$("seek").matches(":active")) {
     // Only when it moves: written again, even the same, it has the glass clock worked out again (measured: most of the page's cost).
     const bar = $("seek"), at = (100 * ms / S.durationMs).toFixed(1) + "%";
@@ -601,7 +735,7 @@ function frame() {
   bars.forEach((b, n) => b.style.transform = `scaleY(${playing() ? (.25 + .75 * Math.abs(Math.sin(performance.now() / (170 + 60 * n) + n)) * (.3 + .7 * glow)).toFixed(2) : .2})`);
   // The opening and the way out keep the screen's own rate.
   if (!T.wall && (leaving || performance.now() < 3000)) { paced = performance.now(); requestAnimationFrame(frame); }
-  else setTimeout(frame, pace() && !T.wall ? 16 : 33);
+  else setTimeout(frame, (pace() || swelling) && !T.wall ? 16 : 33);
 }
 /* Its animations move here, 30 times a second, 60 while words or a button move (true). Left to themselves they follow the
    screen (up to 240), and the glass clock is worked out again for each picture: 3 to 4 times the processor (measured). */
@@ -1117,7 +1251,7 @@ function hear(m) {
     if (was && !idle) { requestAnimationFrame(frame); if (late) { late = false; startClip(); } }
     return;
   }
-  if ("level" in m) { level = m.level; return; }
+  if ("level" in m) { level = m.level; listen(m.level); return; }
   if ("volume" in m) { if (Date.now() - turned > 1500) volume(m.volume); return; }
   if (m.setup) {
     T = m.setup; document.documentElement.lang = T.lang; cls.toggle("top", T.edge === "top"); cls.toggle("wall", !!T.wall);
@@ -1127,7 +1261,7 @@ function hear(m) {
     $("list").setAttribute("aria-label", T.list); $("clock").title = T.grab || ""; stretch(...size); fonts(); clock();
   }
   if (m.state) {
-    if (m.key !== key) { if (!key.startsWith("guess ")) calm = performance.now() + 900; key = m.key; queue = ahead(m.state); lines = []; starts = []; mood = ""; clips = []; which = 0; held = null; $("like").ariaPressed = false; showLine(-1); startClip(); }
+    if (m.key !== key) { if (!key.startsWith("guess ")) calm = performance.now() + 900; key = m.key; queue = ahead(m.state); lines = []; starts = []; known = false; mood = ""; clips = []; which = 0; held = null; $("like").ariaPressed = false; showLine(-1); startClip(); }
     S = m.state;
   }
   if (m.cover) {
@@ -1140,7 +1274,8 @@ function hear(m) {
   if (m.history) songs = m.history;
   if ("queue" in m && m.key === key) { queue = m.queue; $("like").hidden = !m.like; }
   if ("playlist" in m && m.key === key) { from = m.playlist; playlist(); }
-  if (m.lyrics && m.key === key) { lines = m.lyrics.map(l => [l[0], l[1], l[2] || []]); tongue = tongueOf(); study(); romans(); starts = lines.map((_, i) => comes(i)); line = -2; }
+  if ("lyrics" in m && m.key === key) known = true;
+  if (m.lyrics && m.key === key) { lines = m.lyrics.map(l => [l[0], l[1], l[2] || []]); tongue = tongueOf(); study(); hush(); romans(); starts = lines.map((_, i) => comes(i)); line = -2; }
   if ("mood" in m && m.key === key) mood = m.mood; // from the next line on
   if (m.clips && m.key === key) { clips = m.clips; which = 0; startClip(); }
   if (m.setup || m.state || m.cover) { track(); buttons(); }
