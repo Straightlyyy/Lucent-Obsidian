@@ -24,6 +24,7 @@ struct Hit {
     artist_channel: bool,
     /// The label's sound over a still cover (« Provided to YouTube by … »).
     still: bool,
+    also: Vec<(String, String)>,
 }
 
 /// The best videos of a track, best first (some refuse to play outside YouTube, the next one stands in). `track` is its
@@ -31,7 +32,18 @@ struct Hit {
 pub async fn find(artist: &str, title: &str, duration_ms: i64, track: &[Line]) -> Result<Vec<Clip>, String> {
     let client = lyrics::client()?;
     let (everyone, artist, title) = (artist, super::spotifast::clean_artist(artist), super::spotifast::clean_title(title));
-    let hits = rank(search(&client, &format!("{artist} {title} official video")).await?, everyone, &title, duration_ms / 1000);
+    let query = format!("{artist} {title} official video");
+    let native = !everyone.is_ascii() || !title.is_ascii();
+    let theirs = native.then(|| {
+        let (client, query, language) = (client.clone(), query.clone(), native_language(everyone, &title));
+        tokio::spawn(async move { search(&client, &query, language).await.unwrap_or_default() })
+    });
+    let hits = search(&client, &query, "en").await?;
+    let theirs = match theirs {
+        Some(asked) => asked.await.unwrap_or_default(),
+        None => Vec::new(),
+    };
+    let hits = rank(merge(hits, theirs), everyone, &title, duration_ms / 1000);
     if hits.is_empty() {
         return Ok(Vec::new());
     }
@@ -51,9 +63,34 @@ pub async fn find(artist: &str, title: &str, duration_ms: i64, track: &[Line]) -
     Ok(out)
 }
 
-async fn search(client: &reqwest::Client, query: &str) -> Result<Vec<Hit>, String> {
+fn native_language(artist: &str, title: &str) -> &'static str {
+    let has = |from: char, to: char| artist.chars().chain(title.chars()).any(|c| (from..=to).contains(&c));
+    if has('\u{3040}', '\u{30ff}') {
+        "ja"
+    } else if has('\u{ac00}', '\u{d7af}') {
+        "ko"
+    } else if has('\u{400}', '\u{4ff}') {
+        "ru"
+    } else if has('\u{4e00}', '\u{9fff}') {
+        "ja"
+    } else {
+        "en"
+    }
+}
+
+fn merge(mut hits: Vec<Hit>, theirs: Vec<Hit>) -> Vec<Hit> {
+    for t in theirs {
+        match hits.iter_mut().find(|h| h.id == t.id) {
+            Some(h) => h.also.push((t.title, t.channel)),
+            None => hits.push(t),
+        }
+    }
+    hits
+}
+
+async fn search(client: &reqwest::Client, query: &str, language: &str) -> Result<Vec<Hit>, String> {
     // shortcut: the web page's own search call, no key but no promise either; move to the Data API if YouTube closes it.
-    let body = json!({ "context": { "client": { "clientName": "WEB", "clientVersion": "2.20250101.00.00", "hl": "en" } }, "query": query });
+    let body = json!({ "context": { "client": { "clientName": "WEB", "clientVersion": "2.20250101.00.00", "hl": language } }, "query": query });
     let res = client.post("https://www.youtube.com/youtubei/v1/search?prettyPrint=false").json(&body).send().await.map_err(|e| e.to_string())?;
     let v: Value = res.error_for_status().map_err(|e| e.to_string())?.json().await.map_err(|e| e.to_string())?;
     let mut out = Vec::new();
@@ -72,7 +109,7 @@ fn collect(v: &Value, out: &mut Vec<Hit>) {
                     let secs = s("/lengthText/simpleText").split(':').try_fold(0i64, |t, p| Some(t * 60 + p.parse::<i64>().ok()?)).unwrap_or(0);
                     let artist_channel = r["ownerBadges"].to_string().contains("VERIFIED_ARTIST");
                     let still = r["detailedMetadataSnippets"].to_string().contains("Provided to YouTube by");
-                    out.push(Hit { id, title: s("/title/runs/0/text"), channel: s("/ownerText/runs/0/text"), secs, artist_channel, still });
+                    out.push(Hit { id, title: s("/title/runs/0/text"), channel: s("/ownerText/runs/0/text"), secs, artist_channel, still, also: Vec::new() });
                 }
             }
             o.values().for_each(|v| collect(v, out));
@@ -101,28 +138,70 @@ fn rank(hits: Vec<Hit>, artist: &str, title: &str, secs: i64) -> Vec<Hit> {
     if title.is_empty() || artists.is_empty() {
         return Vec::new();
     }
+    const REMADE: [&str; 27] = [
+        "fan", "fanmade", "unofficial", "amv", "covered", "字幕", "中文", "翻譯", "翻译", "翻訳", "和訳", "歌詞", "カラオケ", "ニコカラ", "カバー", "歌ってみた", "歌って見た", "うたってみた",
+        "踊ってみた", "弾いてみた", "叩いてみた", "耐久", "非公式", "リアクション", "考察", "歌う", "커버",
+    ];
+    let marked = |text: &str, w: &str| match w {
+        "fan" | "amv" => format!(" {text} ").contains(&format!(" {w} ")),
+        w if w.is_ascii() => has(text, w),
+        w => text.contains(w),
+    };
+    let tight = |s: &str| s.replace(' ', "");
+    let is_artist = |channel: &str| {
+        channel.replace(" and ", "/").split(['/', '|', '・', '(', '（', '[', '【', '】', '&', ',']).chain(channel.split(" - ")).any(|part| {
+            let mut name = tight(&words(part));
+            for extra in ["official", "officiel", "oficial", "ufficiale", "vevo", "channel", "公式", "チャンネル"] {
+                if let Some(short) = name.strip_suffix(extra).filter(|n| !n.is_empty()) {
+                    name = short.to_string();
+                }
+            }
+            artists.iter().any(|a| tight(a) == name)
+        })
+    };
+    let other_script = |a: &str, b: &str| a.is_ascii() != b.is_ascii();
     let mut scored: Vec<(i32, Hit)> = hits
         .into_iter()
         .filter_map(|h| {
-            let (t, c) = (words(&h.title), words(&h.channel));
+            let names: Vec<(String, String)> = std::iter::once((h.title.clone(), h.channel.clone())).chain(h.also.iter().cloned()).collect();
+            let titles: Vec<String> = names.iter().map(|n| words(&n.0)).collect();
             let fits = secs <= 0 || (h.secs * 10 >= secs * 7 && h.secs <= secs * 5 / 2 + 60);
-            let topic = h.still || h.channel.ends_with("- Topic");
-            let by = |text: &str| artists.iter().any(|a| has(text, a));
-            if !fits || topic || !has(&t, &title) || !(by(&t) || by(&c)) || OTHER.iter().any(|w| has(&t, w) && !has(&title, w)) {
+            let close = secs > 0 && (h.secs - secs).abs() <= 3;
+            let topic = h.still || names.iter().any(|n| n.1.ends_with("- Topic"));
+            let any = |w: &str| titles.iter().any(|t| marked(t, w)) && !marked(&title, w);
+            if !fits || topic || OTHER.iter().chain(&REMADE).any(|w| any(w)) {
                 return None;
             }
-            let clip = i32::from(CLIP.iter().any(|w| has(&t, w)));
-            let score = match (h.artist_channel, ["visualizer", "visualiser"].iter().any(|w| has(&t, w) && !has(&title, w))) {
-                (true, false) => 4 + clip,
-                // A clip put out by two channels together (« A and B ») may come without the note.
-                (false, false) if by(&c) && h.channel.contains(" and ") => 3,
-                (true, true) => 2,
-                (false, false) => clip,
-                (false, true) => return None,
+            let titled = titles.iter().any(|t| has(t, &title) || !title.is_ascii() && t.contains(&title));
+            let own = names.iter().any(|n| is_artist(&n.1));
+            let by = titles.iter().any(|t| artists.iter().any(|a| has(t, a)));
+            let clip = i32::from(CLIP.iter().any(|w| any(w)));
+            let still_art = any("visualizer") || any("visualiser");
+            let score = if own && still_art {
+                titled.then_some(3)?
+            } else if still_art {
+                return None;
+            } else if own && titled {
+                6 + clip
+            } else if own && close && titles.iter().all(|t| other_script(t, &title)) {
+                5
+            } else if !titled {
+                return None;
+            } else if h.artist_channel && !by && close && artists.iter().all(|a| other_script(&words(&h.channel), a)) {
+                4
+            } else if h.artist_channel && by && (close || clip == 1) {
+                3
+            } else if by && (clip == 1 || close && titles.iter().any(|t| artists.iter().any(|a| t.starts_with(a.as_str())))) {
+                clip
+            } else {
+                return None;
             };
             Some((score, h))
         })
         .collect();
+    if scored.iter().any(|s| s.0 >= 3) {
+        scored.retain(|s| s.0 >= 3);
+    }
     // Stable: YouTube's own order breaks ties.
     scored.sort_by_key(|(s, _)| -s);
     scored.into_iter().map(|(_, h)| h).collect()
@@ -215,7 +294,7 @@ mod tests {
     use super::*;
 
     fn hit(id: &str, title: &str, channel: &str, secs: i64, artist_channel: bool) -> Hit {
-        Hit { id: id.into(), title: title.into(), channel: channel.into(), secs, artist_channel, still: false }
+        Hit { id: id.into(), title: title.into(), channel: channel.into(), secs, artist_channel, still: false, also: Vec::new() }
     }
 
     #[test]
@@ -229,7 +308,7 @@ mod tests {
             hit("other", "RnBoi - OUI (Clip Officiel)", "RnBoi", 165, true),
         ];
         let ids = |h: Vec<Hit>| h.into_iter().map(|h| h.id).collect::<Vec<_>>();
-        assert_eq!(ids(rank(hits, "RnBoi", "AVEC MOI", 182)), ["clip", "copy"]);
+        assert_eq!(ids(rank(hits, "RnBoi", "AVEC MOI", 182)), ["clip"]);
         // A word inside another is not that word, and a remix is wanted when the track is one.
         let hits = vec![hit("a", "Band - Alive", "Band", 200, false), hit("b", "Band - Song (X Remix)", "Band", 200, false)];
         assert_eq!(ids(rank(hits.clone(), "Band", "Alive", 200)), ["a"]);
@@ -246,9 +325,9 @@ mod tests {
             hit("audio", "Werenoi - FBI (Audio)", "Werenoi", 182, true),
             hit("named", "Werenoi - FBI", "Werenoi Fans", 182, false),
         ];
-        assert_eq!(ids(hits.clone()), ["own", "copy", "named"]);
+        assert_eq!(ids(hits.clone()), ["own"]);
         hits.push(hit("clip", "Werenoi - FBI", "Werenoi", 190, true));
-        assert_eq!(ids(hits), ["clip", "own", "copy", "named"]);
+        assert_eq!(ids(hits), ["clip", "own"]);
     }
 
     #[test]
@@ -261,8 +340,39 @@ mod tests {
             hit("react", "My dad reacts to GAZO - SELECT", "Skilaw & l'Padre", 352, false),
         ];
         for artist in ["Gazo, Freeze corleone", "Gazo & Freeze Corleone", "Freeze Corleone x Gazo", "Gazo"] {
-            assert_eq!(rank(hits.clone(), artist, "SELECT", 218).into_iter().map(|h| h.id).collect::<Vec<_>>(), ["clip", "copy"], "{artist}");
+            assert_eq!(rank(hits.clone(), artist, "SELECT", 218).into_iter().map(|h| h.id).collect::<Vec<_>>(), ["clip"], "{artist}");
         }
+    }
+
+    #[test]
+    fn the_artist_s_own_video_wins_over_every_copy_even_under_a_translated_name() {
+        let en = vec![
+            hit("Soy4jGPHr3g", "Hiiragi Magnetite - Tetoris feat. Kasane Teto SV", "Hiiragi Magnetite", 143, true),
+            hit("karaoke", "[KARAOKE/On Vocal] \"Tetoris\" - Hiiragi Magnetite (Official MV)", "ゆりぴょんChannel🎧POPS", 143, false),
+            hit("rhythm", "【リズム天国】テトリス（シンプルver.）（柊マグネタイト × 重音テトSV）", "o4 g3(ぉしげさん)", 144, false),
+            hit("fanmade", "【重音テトSV】テトリス / 柊マグネタイト - Tetoris【Fan-made MV / 非公式MV】", "chenyu-CarbComa", 143, false),
+            hit("subbed", "柊マグネタイト - Tetoris 中文字幕", "someone", 143, false),
+            hit("man", "【男が歌う】テトリス / 柊マグネタイト【MELOGAPPA】", "MELOGAPPA", 263, true),
+            hit("kotoha", "テトリス / 柊マグネタイト【Covered by Kotoha】", "Kotoha", 143, true),
+        ];
+        let ja = vec![hit("Soy4jGPHr3g", "テトリス / 重音テトSV", "柊マグネタイト", 143, true)];
+        let ids = |h: Vec<Hit>, title: &str| rank(h, "柊マグネタイト", title, 142).into_iter().map(|h| h.id).collect::<Vec<_>>();
+        assert_eq!(ids(merge(en.clone(), ja.clone()), "Tetoris"), ["Soy4jGPHr3g"]);
+        assert_eq!(ids(merge(en.clone(), ja.clone()), "テトリス"), ["Soy4jGPHr3g"]);
+        assert_eq!(ids(ja, "Tetoris"), ["Soy4jGPHr3g"]);
+        assert_eq!(ids(en[1..].to_vec(), "Tetoris"), [""; 0]);
+    }
+
+    #[test]
+    fn an_artist_who_uploads_under_another_name_is_still_found() {
+        let hits = vec![
+            hit("szVSH4G-B4k", "temcandoanything & Kasane Teto - chances", "mika*mioda and temclair (Moved to @mikamioda)", 133, false),
+            hit("athlete", "Athlete - Chances (Official Audio)", "Athlete Band", 291, true),
+            hit("fan", "temcandoanything - Chances | Fan MV", "McBrosum", 132, false),
+        ];
+        assert_eq!(rank(hits, "temcandoanything", "Chances", 132).into_iter().map(|h| h.id).collect::<Vec<_>>(), ["szVSH4G-B4k"]);
+        assert_eq!(rank(vec![hit("a", "Fantastic Negrito - Lost (Official Video)", "Fantastic Negrito", 200, true)], "Fantastic Negrito", "Lost", 200).len(), 1);
+        assert_eq!(rank(vec![hit("a", "Song", "Chenomio Official", 150, false)], "Chenomio", "Song", 149).len(), 1);
     }
 
     #[test]
