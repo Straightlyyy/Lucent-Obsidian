@@ -68,6 +68,8 @@ pub mod glyph {
     pub const PREV: char = '\u{F8AC}';
     pub const NEXT: char = '\u{F8AD}';
     pub const MUSIC: char = '\u{EC4F}';
+pub const HEART: char = '\u{EB51}';
+pub const HEART_FULL: char = '\u{EB52}';
     pub const CALENDAR: char = '\u{E787}';
     pub const NOTE: char = '\u{E70B}';
     pub const DESKTOPS: char = '\u{E7C4}';
@@ -104,6 +106,8 @@ pub mod glyph {
     pub const UNLOCK: char = '\u{E785}';
     pub const EYE: char = '\u{E7B3}';
     pub const EYE_OFF: char = '\u{ED1A}';
+    pub const COFFEE: char = '\u{EC32}';
+    pub const STAR: char = '\u{E734}';
     pub const CHAT: char = '\u{E8BD}';
     pub const DOWNLOAD: char = '\u{E896}';
     pub const FIRE: char = '\u{ECAD}';
