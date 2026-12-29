@@ -19,6 +19,8 @@ use super::apps_enum;
 static LEVEL: AtomicU32 = AtomicU32::new(0);
 /// The playing app (`exe_key` of the SMTC source); empty = nothing plays.
 static SOURCE: Lazy<Mutex<String>> = Lazy::new(|| Mutex::new(String::new()));
+static TRACE: Mutex<Vec<f32>> = Mutex::new(Vec::new());
+static TRACED: AtomicU64 = AtomicU64::new(0);
 static STARTED: AtomicBool = AtomicBool::new(false);
 /// Last time the dock asked (ms since start); the thread idles once nobody has asked for a second.
 static ASKED: AtomicU64 = AtomicU64::new(0);
@@ -54,6 +56,12 @@ pub fn level(source: &str) -> f32 {
         let _ = std::thread::Builder::new().name("lucent-meter".into()).spawn(run);
     }
     if source.is_empty() { 0.0 } else { f32::from_bits(LEVEL.load(Ordering::Relaxed)) }
+}
+
+pub fn trace(source: &str) -> (f32, Vec<f32>) {
+    TRACED.store(now_ms(), Ordering::Relaxed);
+    let now = level(source);
+    (now, std::mem::take(&mut *TRACE.lock()))
 }
 
 /// The meters of every session of `source` on the default output.
@@ -118,7 +126,15 @@ fn run() {
         }
         let v = ms.iter().filter_map(|m| unsafe { m.GetPeakValue() }.ok()).fold(0.0f32, f32::max).clamp(0.0, 1.0);
         LEVEL.store(v.to_bits(), Ordering::Relaxed);
-        std::thread::sleep(Duration::from_millis(if key.is_empty() { 120 } else { 16 }));
+        let traced = TRACED.load(Ordering::Relaxed);
+        let fine = traced > 0 && now_ms().saturating_sub(traced) < 500;
+        if fine {
+            let mut trace = TRACE.lock();
+            if trace.len() < 64 {
+                trace.push(v);
+            }
+        }
+        std::thread::sleep(Duration::from_millis(if key.is_empty() { 120 } else if fine { 8 } else { 16 }));
     }
 }
 

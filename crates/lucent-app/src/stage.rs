@@ -682,7 +682,8 @@ impl Stage {
         }
         // Half as often for the wallpaper, which stays all day.
         if let Some(m) = self.shown.as_ref().filter(|m| m.status == "Playing" && !self.covered && (!IS_WALL.get() || self.ticks % 2 == 0)) {
-            self.tell(&json!({ "level": meter::level(&meter::exe_key(&m.source_app)) }));
+            let (level, trace) = meter::trace(&meter::exe_key(&m.source_app));
+            self.tell(&json!({ "level": level, "trace": trace.iter().map(|v| (v * 1000.0).round() / 1000.0).collect::<Vec<f32>>() }));
             if IS_WALL.get() {
                 lucent_core::graphics::dxgi_capture::backdrop_moves();
             }
