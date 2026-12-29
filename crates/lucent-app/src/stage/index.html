@@ -151,8 +151,9 @@ body:not(.in) #glass i { opacity: .004; }
 #lyric .calm span.soon:not(.on) { opacity: .1; transform: translateY(.14em); filter: blur(3px); }
 #lyric .calm span.on { transform: none; filter: none; }
 .words-off :is(#lyric, #wave) { display: none; }
-#wave { position: absolute; left: 0; top: 42vh; width: 100vw; height: 28vh; translate: 0 var(--down, 0px); opacity: 0; transform: scaleY(.15); transition: opacity .55s ease-out, transform .7s cubic-bezier(.2, 1.3, .4, 1), translate .5s cubic-bezier(.16, 1, .3, 1); pointer-events: none; }
+#wave { position: absolute; left: 27vw; top: 42vh; width: 46vw; height: 28vh; translate: 0 var(--down, 0px); opacity: 0; transform: scaleY(.15); transition: opacity .55s ease-out, transform .7s cubic-bezier(.2, 1.3, .4, 1), translate .5s cubic-bezier(.16, 1, .3, 1); pointer-events: none; }
 #wave.on { opacity: .9; transform: none; }
+.list-off #wave { left: 16vw; width: 68vw; }
 
 /* The playing song in the middle, the next ones above it, the last ones under it, smaller and further back as they go.
    `place` sets each one's `transform` and `opacity`. */
@@ -642,7 +643,8 @@ function showLine(i) {
     for (const k in lots) w.el.style.setProperty("--" + k, lots[k]);
   }
 }
-let known = false, heard = [], low = .4, high = .9, waving = 0;
+const BANDS = 64, fresh64 = () => new Float32Array(BANDS), eqAim = fresh64(), eqShown = fresh64(), eqFloor = fresh64().fill(.3), eqRoof = fresh64().fill(.6);
+let known = false, waving = 0, eqAt = 0, struck = 0;
 function hush() {
   if (!lines.some(l => l[1].trim())) return;
   const out = [];
@@ -661,18 +663,19 @@ function quiet(ms) {
   const from = line < 0 ? 0 : lines[line][0], to = starts[line + 1] ?? (S.durationMs || Infinity);
   return to - from >= 4500 && ms > from + 350 && ms < to - 450;
 }
-function listen(all) {
-  const now = performance.now(), last = heard.at(-1), from = Math.max(last?.at ?? 0, now - 34), n = all.length;
-  const recent = heard.slice(-420).map(h => h.raw).sort((a, b) => a - b), at = q => recent[Math.floor((recent.length - 1) * q)] ?? 0;
-  if (recent.length > 40) { low += (at(.12) - low) * .08; high += (at(.97) - high) * .08; }
-  all.forEach((raw, k) => {
-    const was = heard.at(-1), v = Math.min(1.15, Math.max(0, (raw - low) / Math.max(.05, high - low))) ** 1.9;
-    const slow = (was?.slow ?? v) * .965 + v * .035, body = (was?.body ?? 0) * .86 + v * .14;
-    heard.push({ at: from + (now - from) * (k + 1) / n, raw, v, slow, body, hit: Math.max(0, body - slow * 1.05), seed: Math.random() });
-  });
-  if (heard.length > 900) heard.splice(0, 400);
+function listen(bars, loud) {
+  const deaf = !bars?.length || loud > .1 && bars.every(b => !b);
+  let hit = 0;
+  for (let n = 0; n < BANDS; n++) {
+    const v = deaf ? loud * (.45 + .55 * Math.random()) : bars[n] / 255;
+    eqFloor[n] += (v - eqFloor[n]) * (v < eqFloor[n] ? .25 : .006);
+    eqRoof[n] = Math.max(v, eqRoof[n] - .0012, eqFloor[n] + .16);
+    const up = Math.max(0, (v - eqFloor[n]) / (eqRoof[n] - eqFloor[n])) ** 1.7 * (.45 + .55 * v);
+    if (n < 10) hit += Math.max(0, up - eqAim[n]) / 10;
+    eqAim[n] = up;
+  }
+  struck = Math.max(struck, hit);
 }
-const grain = (seed, n) => { const x = Math.sin(seed * 9301 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
 function waves(ms) {
   const e = $("wave"), show = quiet(ms), now = performance.now();
   e.classList.toggle("on", show);
@@ -681,26 +684,16 @@ function waves(ms) {
   const k = Math.min(devicePixelRatio || 1, 1.5), W = Math.round(e.clientWidth * k), H = Math.round(e.clientHeight * k);
   if (!W || !H) return false;
   if (e.width !== W || e.height !== H) { e.width = W; e.height = H; }
-  const c = e.getContext("2d"), base = H / 2, span = 4200, side = [], step = 3 * k, count = Math.ceil(W / step), live = heard.at(-1);
-  let j = heard.length - 1;
-  for (let n = 0; n <= count; n++) {
-    const at = now - 40 - n / count * span;
-    while (j > 0 && heard[j].at > at) j--;
-    const a = heard[j], on = a && at - a.at < 300;
-    const tall = up => {
-      if (!on) return .01;
-      const g = grain(a.seed, up), thorn = g > .8 ? (g - .8) * 5 : 0;
-      return .03 + .06 * a.slow + a.v * (.06 + .09 * g) + a.hit * (.75 + .6 * g) + thorn * a.v * .26;
-    };
-    side.push([tall(1), tall(2)].map(x => (1 - Math.exp(-1.7 * x)) * base));
+  const c = e.getContext("2d"), base = H / 2, dt = Math.min(100, now - eqAt), fall = Math.exp(-dt / 70), rise = 1 - Math.exp(-dt / 14), wide = W / BANDS, bar = Math.max(2, Math.round(wide * .62));
+  eqAt = now; struck *= Math.exp(-dt / 90);
+  for (let n = 0; n < BANDS; n++) {
+    const to = playing() ? eqAim[n] : 0;
+    eqShown[n] = to > eqShown[n] ? eqShown[n] + (to - eqShown[n]) * rise : Math.max(to, eqShown[n] * fall);
   }
+  const split = Math.max(1, wide * (.07 + .15 * Math.min(1, struck * 2)));
   const shape = dx => {
-    c.beginPath(); c.moveTo(W + dx, base);
-    side.forEach((s, n) => c.lineTo(W - n * step + dx, base - s[0]));
-    for (let n = count; n >= 0; n--) c.lineTo(W - n * step + dx, base + side[n][1]);
-    c.closePath(); c.fill();
+    for (let n = 0; n < BANDS; n++) { const tall = Math.max(1.5 * k, eqShown[n] * base * .97); c.fillRect(Math.round(n * wide + (wide - bar) / 2) + dx, base - tall, bar, tall * 2); }
   };
-  const split = (1.4 + 8 * Math.min(1, live?.hit ?? 0)) * k;
   c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, W, H);
   c.globalCompositeOperation = "lighter";
   c.fillStyle = "#ff0030"; shape(-split); c.fillStyle = "#00ff20"; shape(0); c.fillStyle = "#0030ff"; shape(split);
@@ -1256,7 +1249,7 @@ function hear(m) {
     if (was && !idle) { requestAnimationFrame(frame); if (late) { late = false; startClip(); } }
     return;
   }
-  if ("level" in m) { level = m.level; listen(m.trace?.length ? m.trace : [m.level]); return; }
+  if ("level" in m) { level = m.level; listen(m.bars, m.level); return; }
   if ("volume" in m) { if (Date.now() - turned > 1500) volume(m.volume); return; }
   if (m.setup) {
     T = m.setup; document.documentElement.lang = T.lang; cls.toggle("top", T.edge === "top"); cls.toggle("wall", !!T.wall);

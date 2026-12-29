@@ -26,6 +26,7 @@ pub mod media_smtc;
 pub mod hidpp;
 pub mod jump_list;
 pub mod meter;
+pub mod spectrum;
 pub mod microphone;
 pub mod notify;
 pub mod os;

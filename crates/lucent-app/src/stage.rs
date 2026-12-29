@@ -15,7 +15,7 @@ use lucent_core::providers::{clip, lyrics, mood, queue};
 use lucent_core::win32::apps_enum;
 use lucent_core::win32::audio::{self, AppAudio};
 use lucent_core::win32::media_smtc::{self, MediaCommand, MediaState};
-use lucent_core::win32::meter;
+use lucent_core::win32::{meter, spectrum};
 use serde_json::{Value, json};
 use webview2_com::Microsoft::Web::WebView2::Win32::*;
 use webview2_com::{
@@ -682,8 +682,8 @@ impl Stage {
         }
         // Half as often for the wallpaper, which stays all day.
         if let Some(m) = self.shown.as_ref().filter(|m| m.status == "Playing" && !self.covered && (!IS_WALL.get() || self.ticks % 2 == 0)) {
-            let (level, trace) = meter::trace(&meter::exe_key(&m.source_app));
-            self.tell(&json!({ "level": level, "trace": trace.iter().map(|v| (v * 1000.0).round() / 1000.0).collect::<Vec<f32>>() }));
+            let bars: Vec<u8> = spectrum::bars().iter().map(|b| (b * 255.0) as u8).collect();
+            self.tell(&json!({ "level": meter::level(&meter::exe_key(&m.source_app)), "bars": bars }));
             if IS_WALL.get() {
                 lucent_core::graphics::dxgi_capture::backdrop_moves();
             }
