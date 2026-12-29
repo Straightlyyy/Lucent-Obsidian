@@ -80,7 +80,7 @@ async fn gather(client: &reqwest::Client, track: Arc<Track>, early: Early<'_>) -
             match answer {
                 Ok((service, Ok(songs))) => found.extend(songs.into_iter().filter_map(|(mine, s)| match mine {
                     true => fits(&s, track.secs).then_some((service, s)),
-                    false => timed(&s).then_some((Edition, s)),
+                    false => (synced(&s) && timed(&s)).then_some((Edition, s)),
                 })),
                 Ok((_, Err(e))) if n == 0 => failed = Some(e),
                 _ => {}
@@ -329,7 +329,15 @@ fn timed(lines: &[Line]) -> bool {
 /// Lyrics that belong to a song of this length.
 fn fits(lines: &[Line], secs: i64) -> bool {
     let last = lines.iter().rfind(|l| !l.1.is_empty());
-    last.is_some_and(|l| secs <= 0 || l.0 <= (secs + 1) * 1000)
+    synced(lines) && last.is_some_and(|l| secs <= 0 || l.0 <= (secs + 1) * 1000)
+}
+
+fn synced(lines: &[Line]) -> bool {
+    let mut starts: Vec<i64> = lines.iter().filter(|l| !l.1.is_empty()).map(|l| l.0).collect();
+    let sung = starts.len();
+    starts.sort_unstable();
+    starts.dedup();
+    sung < 2 || starts.len() * 2 > sung
 }
 
 /// How much later (ms) the lines of `a` come than the same ones in `b`, when that is the same all along.
@@ -615,6 +623,15 @@ mod tests {
 
     fn song(late: i64, words: bool) -> Vec<Line> {
         (0..6).map(|n| lyrics::line(1000 * n + late, 1000 * n + 900 + late, if words { vec![(1000 * n + late, format!("line {n}"))] } else { vec![] }, &format!("Line {n}")).0).collect()
+    }
+
+    #[test]
+    fn lyrics_whose_lines_all_start_at_once_are_not_timed() {
+        let row = |ms: i64, t: &str| Line(ms, t.into(), Vec::new());
+        assert!(!fits(&[row(0, "a"), row(0, "b"), row(0, "c")], 132));
+        assert!(!fits(&[row(0, "a"), row(0, "b"), row(0, "c"), row(9000, "d")], 132));
+        assert!(fits(&[row(1000, "a"), row(4000, "b"), row(4000, "c"), row(9000, "d")], 132));
+        assert!(fits(&[row(0, "a")], 132));
     }
 
     #[test]

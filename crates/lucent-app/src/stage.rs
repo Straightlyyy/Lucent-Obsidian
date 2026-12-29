@@ -35,8 +35,12 @@ use crate::widgets::act::{lyrics_key, report, track_lyrics};
 mod playlist;
 
 const PAGE: &str = include_str!("stage/index.html");
-const ROMAN: [(&str, &[u8]); 3] =
-    [("roman.js", include_bytes!("stage/roman.js")), ("roman-libs.js", include_bytes!("stage/roman-libs.js")), ("ja.bin", include_bytes!("stage/ja.bin"))];
+const ROMAN: [(&str, &[u8]); 4] = [
+    ("roman.js", include_bytes!("stage/roman.js")),
+    ("hues.txt", include_bytes!("stage/hues.txt")),
+    ("roman-libs.js", include_bytes!("stage/roman-libs.js")),
+    ("ja.bin", include_bytes!("stage/ja.bin")),
+];
 /// The page's own origin: a name that exists nowhere, served from a folder (YouTube refuses pages without an origin).
 const HOST: &str = "stage.lucent.example";
 /// The level of the music reaches the page this often (ms); the rest every `SLOW`th time.
@@ -217,7 +221,7 @@ unsafe fn run(host: HostRef, rt: tokio::runtime::Handle, lang: Lang) -> Result<(
                 quiet: None,
             })
         });
-        view.Navigate(&HSTRING::from(format!("https://{HOST}/index.html?lang={}&v={}", lang.code(), PAGE.bytes().chain(ROMAN[0].1.iter().copied()).fold(0u32, |h, b| h.wrapping_mul(31).wrapping_add(b as u32))))).map_err(text)?;
+        view.Navigate(&HSTRING::from(format!("https://{HOST}/index.html?lang={}&v={}", lang.code(), PAGE.bytes().chain(ROMAN[..2].iter().flat_map(|f| f.1.iter().copied())).fold(0u32, |h, b| h.wrapping_mul(31).wrapping_add(b as u32))))).map_err(text)?;
         let mut msg = MSG::default();
         while GetMessageW(&mut msg, None, 0, 0).as_bool() {
             let _ = TranslateMessage(&msg);

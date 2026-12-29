@@ -1,0 +1,431 @@
+fire en fire flame blaze burn burnt burner heat hot hotter hottest inferno ember lava magma scorch ignite torch bonfire wildfire firework volcano hell spark boil smoke smoky ash ashes cigarette lit sizzle melt fever gasoline explode explosion boom bomb dynamite tnt rocket sriracha spicy
+fire pl ogień ogni* ognia pożar* płon* płoń płomie* żar żarze żarem gorąc* pali palę palą palić spali* zapal* popi* iskr* dym dymu dymem wybuch* bomb* piekł* lawa lawy lawą
+fire es fuego fuegos llama llamas arde arder ardiendo ardiente quema* quemo caliente calor infierno humo ceniza* chispa* bomba explota* incendio
+fire pt fogo chama chamas queima* quente calor inferno fumaça cinzas faísca bomba incêndio ardente
+fire fr feu feux flamme* brûl* chaud chaude chaleur enfer fumée cendre* braise* étincelle* bombe explos* incendie
+fire de feuer* flamme* brenn* brennt heiß* hitze hölle rauch asche funke* glut bombe explo* lodern*
+fire it fuoco fiamma fiamme bruci* caldo calore inferno fumo cenere scintill* bomba incendio ardente
+fire ru огонь огн* вогонь вогн* плам* пожар* горю гори горит горят горим горел* сгор* жар* горяч* ад аду дым* пепел пепл* искр* бомб* взрыв*
+fire ja ファイア* ファイヤ* バーニング ヒート* ホット* もえ* ボム* バクハツ*
+fire ko 불 불꽃* 불길* 타올* 불타* 뜨거* 뜨겁* 화염* 지옥* 연기* 폭탄* 폭발* 재 태워*
+fire han 火炎焔燃焼燒灼熱热爆灰煙烟獄狱焦
+blood en blood bloody bleed bled kill killer killed dead death deadly die died dying murder grave coffin cemetery corpse wound scar cut knife knives blade sword dagger bullet gun gunshot pistol rifle trigger shot shoot shooter weapon war warfare battle battlefield fight fighter soldier army enemy enemies revenge rage fury violence violent brutal pain painful hurt hurtful ache agony torture suffer sacrifice slaughter savage sin sinner sinful crucify thorn wrath hate hatred skull bone razor guillotine
+blood pl krew krwi krwią krwaw* zabi* zabó* śmier* umier* umrz* umar* trup* grób groby grobu grobie nóż noża nożem ostrz* miecz* kula kule broń broni bronią pistolet* wojn* wojen walk* walcz* bitw* wróg wrog* zemst* rany ranę ranić blizn* ból bólu bólem boli bolą cierpi* nienawi* gniew* grzech* grzesz* cmentarz* czaszk* kości trumn*
+blood es sangre* sangra* muerte muerto muerta muere muero morir matar mata maté herida* cicatri* cuchill* espada bala balas pistola arma armas guerra* batalla* pelea* dolor duele odio enemig* venganza rabia pecad* tumba
+blood pt sangue sangra* morte morto morta morrer morro matar ferida* cicatri* faca espada bala balas arma armas guerra* batalha* luta* dor doer dói ódio inimig* vingança raiva pecad* túmulo
+blood fr sang sanglant* saigne* mort morte morts mourir meurs meurt tuer tue blessure* cicatrice* couteau* lame lames épée balle balles arme armes guerre* bataille* combat* douleur* haine ennemi* vengeance rage péché* tombe tombeau
+blood de blut* tod tot tote toten sterb* stirb* töte* wunde* narbe* messer klinge schwert kugel* waffe* krieg* kampf kämpf* schmerz* hass hasse feind* rache wut sünde* grab gräber knochen
+blood it sangue sanguin* morte morto morta morire muoio muori uccid* ferita ferite cicatri* coltell* spada proiettil* pistola arma armi guerra guerre battagli* combatt* dolore odio nemic* vendetta rabbia peccat* tomba
+blood ru кров* смерт* умер* умир* умр* убит* убив* убей* рана раны ран шрам* нож нож* пуля пули меч мечи война войн* вийн* битв* бой враг* ворог* месть боль боли болит біль ненави* гнев* грех* гріх* могил* кост*
+blood ja ナイフ* キル* デッド* バトル* ピストル*
+blood ko 피 죽* 상처* 칼 총 총알* 전쟁* 싸우* 싸움* 고통* 아파* 아픈* 아픔* 증오* 복수* 무덤* 뼈
+blood han 血殺杀死刃剣剑刀傷伤痛銃枪槍戦战斗闘撃击墓葬罪罰罚仇敵敌憎恨裂苦骨
+love en love lover lovely loving lovin beloved heart heartbeat heartbreak heartbroken heartache sweetheart kiss romance romantic crush darling honey sugar sweet sweeter sweetest sweetness candy valentine cuddle hug embrace passion desire adore affection cupid lipstick lips bride wedding marry married bouquet blush flirt lust sexy tender intimate strawberry bubblegum
+love pl kocha* kochan* miłoś* miłos* miło serce serca sercu sercem serc serduszk* pocałun* pocałuj* całuj* całowa* zakocha* romans* słodk* kochank* namiętn* przytul* ukochan* skarbie walentynk* usta ustach ustami
+love es amor amores amo amar amas amada amado corazón corazones beso besos besar bésame besarte querida querido cariño enamor* pasión deseo dulce abrazo* abraza* labios romance novia
+love pt amor amores amo amar amada amado coração corações beijo* beija* querida querido carinho paixão apaixon* desejo doce abraço* lábios romance
+love fr amour* aime aimer aimes aimé aimée adore* cœur cœurs coeur coeurs baiser* bisou* embrass* chéri* passion désir* doux douce lèvres romance amoureu* tendre*
+love de liebe* lieb liebst liebt verliebt* geliebt* herz* küss* kuss leidenschaft* sehnsucht süß* umarm* lippen romantik* schatz
+love it amore amori amo amare ami amata amato innamor* cuore cuori bacio baci baciami baciar* passione desiderio dolce abbracci* labbra tesoro
+love ru любов* любл* люби* любим* кохан* кохаю сердц* серц* поцел* целу* цілу* страст* сладк* солодк* обним* обійм* нежн* губы губ влюб* милая милый
+love ja ラブ* ハート* キス* ロマンス* チョコ* あいして* すき* スキ* だいすき* こい* コイ* ダーリン* ハニー* ときめ* ドキドキ*
+love ko 사랑* 마음* 심장* 가슴* 키스* 입술* 설레* 설렘* 그대* 좋아* 달콤* 안아* 첫사랑*
+love han 愛爱恋戀心吻抱唇甘胸惚嫁姫蜜甜情胸糖桃
+rain en rain rainy raindrop rainfall rainstorm tear teardrop cry cried crying cries weep wept sob sorrow sad sadder sadness blues lonely loneliness lonesome alone ocean sea seaside river stream lake water underwater wave tide tidal drown drowned drowning swim swam flood pour drip puddle wet drizzle umbrella island shore beach shipwreck anchor sail sailor boat ship whale dolphin fish mermaid pool splash melancholy grief grieve mourn heartsick depressed depression gloomy cloudy waterfall soaked
+rain pl deszcz* pada padać łza łzy łzę łzą łez łzami łzach płacz* płacze płaka* zapłacz* smut* smuc* żal żalu samotn* morze morza morzu morzem ocean* rzeka rzeki rzekę rzeką rzek jezior* woda wody wodę wodą wodzie fala fale fali falach fal tonę toniesz toniemy tonie utoną* zatap* zatoni* kropl* kropel krople ulew* mokr* plaż* statek statk* tęskn* tęsknot* chmur* rozpacz*
+rain es lluvia* llueve llover lágrima* llora* lloro llanto triste* tristeza soledad solo sola océano mar mares río ríos agua* ola olas ahog* playa barco gota* nube* melancol*
+rain pt chuva* chove chover lágrima* chora* choro triste* tristeza solidão sozinh* oceano mar mares rio rios água* onda* afog* praia barco gota* nuvem nuvens saudade*
+rain fr pluie* pleut pleur* larme* triste* tristesse seul seule solitude solitaire océan* mer mers rivière* fleuve* eau eaux vague vagues noyer noie noyé* plage* bateau* goutte* nuage* chagrin mélancol*
+rain de regen* regnet träne* weine* weint weinst traurig* trauer einsam* allein ozean* meer meere fluss flüsse see wasser welle* ertrink* strand schiff* boot tropfen wolke* kummer
+rain it pioggia piogge piove piovere lacrim* pianger* piangi* piango piange pianto triste* tristezza solitudine solo sola oceano mare mari fiume fiumi acqua acque onda onde annega* affog* spiaggia barca nave goccia gocce nuvol*
+rain ru дожд* дощ* слез* слёз* сльоз* плач* плак* груст* печал* сум* одинок* самотн* океан* море моря морю морем морі река реки реку рекой вода воду воды водой волн* хвил* тону тонем утон* капл* пляж* корабл* тоск* туман*
+rain ja なみだ* ナミダ* うみ* ウミ* レイン* ブルース* さみし* さびし* かなし* ひとりぼっち* こぼれ* しずく* クジラ* なき* ないて*
+rain ko 비 빗* 비가 눈물* 울어* 울고* 울지* 울었* 슬프* 슬픈* 슬픔* 외로* 바다* 파도* 강물* 물결* 혼자* 우산* 구름* 그리움* 그리워*
+rain han 雨涙泪淚泣哭海波浪川河湖水溺沈沉滴濡濕湿悲寂孤哀憂忧愁雲云泳魚鱼船泡
+ice en ice icy cold colder coldest freeze froze frozen freezing snow snowy snowflake snowfall snowman winter wintry frost frosty frostbite chill chilly blizzard glacier arctic crystal diamond iceberg avalanche december january christmas polar penguin shiver numb
+ice pl lód lodu lodem lodow* zimn* zimno zima zimy zimę zimą zimie śnieg* śnież* mróz mroz* mroźn* zamarz* zamroż* zamarz* chłod* chłód kryształ* diament* lodowc* święta
+ice es hielo frío fría fríos helad* nieve* nieva invierno cristal* diamante* congel* escarcha navidad
+ice pt gelo gelad* frio fria neve* inverno cristal* diamante* congel* natal
+ice fr glace glaces glacé* froid froide neige* hiver* gelé* geler cristal* diamant* givre noël
+ice de eis eisig* kalt* kälte schnee* winter* frost* gefror* frier* kristall* diamant* weihnacht*
+ice it ghiaccio ghiacci* freddo fredda gelo gelid* neve nevica inverno cristall* diamant* congel* natale
+ice ru лед льд* лёд* лід льод* холод* снег* сніг* сніж* зима зимы зиму зимой зим* мороз* замерз* мёрз* кристал* алмаз* бриллиант*
+ice ja アイス* スノー* クリスタル* ダイヤ* ゆき ユキ さむ* つめた* フリーズ* クリスマス*
+ice ko 얼음* 차가* 차갑* 추워* 추운* 겨울* 첫눈* 눈꽃* 눈송이* 얼어* 다이아*
+ice han 雪氷冰凍冻寒冷霜冬凛晶
+gold en gold golden money cash rich richer richest wealth wealthy fortune treasure crown king queen kingdom throne royal royalty prince princess emperor empire jewel jewelry jewellery bling dollar million millionaire billion billionaire coin luxury luxurious trophy medal champion champagne victory winner glory glorious rolex gucci prada versace bentley ferrari lambo lamborghini bankroll pharaoh treasury castle palace
+gold pl złoto złota złoty złote złotem złotą złotym złotych złotej pieniądz* pieniędz* kasa kasy kasę hajs* forsa forsy bogat* bogact* fortun* skarb* koron* król króla królem królow* królew* tron* księżnicz* klejnot* milion* miliard* zwycię* mistrz* chwał* zamek pałac*
+gold es oro dinero plata rico rica ricos fortuna tesoro* corona rey reina reyes trono princesa príncipe joya* dólar* millón millones billete* victoria gloria lujo* castillo
+gold pt ouro dinheiro grana rico rica ricos fortuna tesouro* coroa rei rainha reis trono princesa príncipe joia* dólar* milhão milhões vitória glória luxo* castelo
+gold fr or argent riche riches richesse* fortune trésor* couronne* roi reine rois trône princesse* bijou* dollar* million* victoire* gloire luxe* château*
+gold de gold golden* geld reich reicher schatz krone* könig* thron prinzessin* juwel* dollar million* sieg* ruhm luxus* schloss
+gold it oro soldi denaro ricco ricca ricchi ricchezz* fortuna corona re regina trono principessa gioiell* dollar* milion* vittori* gloria lusso castello
+gold ru золот* деньг* денег деньга грош* богат* сокровищ* скарб* корон* король корол* трон* принцес* доллар* миллион* мільйон* побед* перемог* слава замок
+gold ja ゴールド* マネー* お金* おカネ* カネ キング* クイーン* クラウン* プリンセス* ジュエル* リッチ*
+gold ko 황금* 돈 왕 왕관* 여왕* 왕자* 공주* 보석* 부자* 승리* 챔피언*
+gold han 金財财富宝寶王冠帝銭钱錢后勝胜
+sun en sun sunny sunshine sunlight sunrise sunset sunbeam sunday summer light daylight lightbulb bright brighter brightest brightness shine shiny shining glow glowing glowin gleam radiant glitter sparkle shimmer dawn morning noon ray spotlight limelight flashlight lamp lantern candle california july june august miami tropical banana lemon honeybee
+sun pl słońc* słonec* słoneczn* światł* świec* świeci* świt* blask* jasn* rozjaśn* lato lata latem letni* poran* poranek ranek promie* promyk* błyszcz* lśni* reflektor* zachód wschód lamp* świeczk*
+sun es sol soles soleado luz luces brilla* brillo brillante verano amanec* mañana* rayo rayos resplandor radiante atardecer
+sun pt sol sóis ensolarad* luz luzes brilha* brilho brilhante verão amanhec* manhã* raios resplendor pôr
+sun fr soleil* ensoleill* lumière* brille* brillant* briller été aube matin* rayon* lueur* éclat* éclair* crépuscule
+sun de sonne* sonnig* licht lichter schein* strahl* sommer* morgenrot glanz glänz* hell heller helle leucht*
+sun it sole soli luce luci brilla* brillare estate alba mattin* raggio raggi splend* tramonto
+sun ru солнц* солнеч* сонц* сонячн* свет* світл* світи* сия* сяє* блест* блеск* лето літо летом літом летн* рассвет* світан* утро утром ранок луч лучи закат*
+sun ja ひかり* ヒカリ* サンシャイン* サマー* キラキラ* きらきら* きらめ* かがや* ライト* おひさま* まぶし* ひまわり* シャイン*
+sun ko 태양* 햇살* 햇빛* 햇볕* 해님* 빛 빛나* 빛이* 빛을* 눈부* 여름* 아침* 반짝* 새벽*
+sun han 光陽阳昼晝朝晴夏輝辉照煌曙曦燈灯眩暁晓
+night en night midnight nighttime nightfall tonight moon moonlight moonlit dark darker darkest darkness shadow shadowy twilight dusk evening eclipse lunar owl bat raven crow void abyss blackout sleep asleep sleepy sleepless insomnia lullaby blind haze hazy fog foggy mist misty obsidian
+night pl noc nocy nocą noce nocami nocn* północ* dziś księżyc* mrok* mroczn* ciemn* ciemność* cień cieni* cienia wieczór* wieczor* otchła* zmrok* zmierzch* zaćmi* sen snu śpi śpię śpisz spać zasn* zasyp* bezsenn* kruk* mgła mgły mgle mgłą
+night es noche* medianoche luna lunas lunar oscur* sombra* tiniebla* anochec* duerm* dormir dormid* eclipse abismo niebla
+night pt noite* lua luas lunar escur* sombra* treva* anoitec* dorm* eclipse abismo névoa meia-noite
+night fr nuit* minuit lune lunes sombre* obscur* ombre* ténèbre* soir soirée dors dormir dort éclipse abîme brume*
+night de nacht nächte nachts mitternacht* mond* dunkel* dunkl* finster* schatten* abend* dämmer* schlaf* schläf* abgrund nebel*
+night it notte notti mezzanotte luna lune lunar* buio oscur* ombra ombre tenebr* sera sere dorm* eclissi abisso nebbia
+night ru ночь ночи ночью ночей ночн* ніч ночі нічн* полноч* опівноч* луна луны луну луной лунн* місяц* темн* темря* тьма тьму тьмы тень тени тінь тіні сумрак* вечер* вечір* вечор* спать сплю спишь спит засып* бездн*
+night ja よる* ヨル* ナイト* ムーン* くらやみ* つき ツキ シャドウ* ミッドナイト* こんや* おやすみ* ねむ*
+night ko 밤 밤하늘* 한밤* 오늘밤* 달 달빛* 어둠* 어두운* 어두워* 그림자* 저녁* 잠들* 잠이* 심야*
+night han 夜闇暗影月宵晩晚眠睡霧雾
+dream en dream dreamer dreamy daydream star starry starlight stardust superstar sky skies skyline heaven heavenly paradise angel angelic halo wing fly flew flying flight float cloud magic magical magician spell wizard witch fairy fairytale unicorn miracle wish wonder wonderland wonderful galaxy cosmic cosmos universe space spaceship outerspace astronaut planet orbit comet meteor supernova nebula constellation satellite mars venus jupiter saturn fantasy illusion imagine imagination infinity infinite soul spirit pray prayer bless blessing divine holy eternal eternity euphoria balloon feather gravity rocketship
+dream pl marz* marzeń marzenie śnić śnię śni śnisz sny snów snach snami gwiazd* gwieźd* nieb* niebo raj raju anioł* aniel* skrzyd* lata* latać lecę lecimy leć lecisz fruwa* unos* magi* magiczn* czar* zaczar* cud cuda cudów cudown* życzen* galaktyk* kosm* wszechświat* planet* kometa komety meteor* fantazj* iluzj* wyobra* nieskończon* dusza duszy duszę duszą duszo modli* wieczn* bajk* wróżk*
+dream es sueño* soñar soñando sueña estrella* cielo* paraíso ángel* ala alas vuela* volar volando vuelo magia mágic* milagro* deseos galaxia* universo espacio planeta* cometa fantasía ilusión infinit* alma almas etern* hada
+dream pt sonho* sonhar sonhando sonha estrela* céu* paraíso anjo* asa asas voa* voar voando magia mágic* milagre* galáxia* universo espaço planeta* cometa fantasia ilusão infinit* alma almas etern* fada
+dream fr rêve* rêver rêveu* étoile* ciel cieux paradis ange anges aile ailes vole voler s'envole* envol* magie magique* miracle* galaxie* univers espace planète* comète fantaisie illusion* infini* âme âmes étern* fée fées
+dream de traum* träum* stern* himmel* paradies* engel* flügel* flieg* fliegt schweb* magie magisch* zauber* wunder* galaxie* universum weltall planet* komet* fantasie* illusion* unendlich* seele* ewig* fee
+dream it sogno sogni sogna* sognare stella stelle stellat* cielo cieli paradiso angelo angeli ala ali vola* volare volo magia magic* miracol* galassi* universo spazio pianet* cometa fantasia illusione infinit* anima anime etern* fata
+dream ru мечт* мрі* мрій* сон сны снов сни снится сниться звезд* звёзд* зір* зорі зоря небо неба небе небес* рай раю раю ангел* янгол* крыл* крил* лета* літа* лечу лети летим волшеб* маги* чуд* галакти* космос* космі* вселенн* всесвіт* планет* комет* бесконечн* нескінченн* душа душу души душой душі вечн* вічн* сказк* казк*
+dream ja ゆめ* ユメ* ドリーム* そら* ソラ* ほし* ホシ* スター* マジック* エンジェル* ファンタジー* ギャラクシー* まほう* つばさ* とん* おとぎ* ミラクル*
+dream ko 꿈* 별 별빛* 별들* 하늘* 천국* 천사* 날개* 날아* 마법* 기적* 우주* 은하* 영혼* 환상* 행성* 소원* 영원* 꿈꾸*
+dream han 夢梦空星天翼飛飞宇宙幻祈願愿羽銀银河魂霊灵神仙聖圣翔
+nature en tree forest jungle leaf leaves flower flowery blossom bloom garden grass grassy meadow field petal seed root spring springtime april may daisy tulip sunflower lily lilies dandelion clover vine ivy moss fern bamboo palm oak willow pine wood woods woodland mountain valley hill earth nature wild wilderness bird birds butterfly butterflies frog wind windy breeze autumn harvest apple avocado weed cactus
+nature pl drzew* las lasu lasem lasy lesie liść liści* kwiat* kwiec* kwitn* rozkwit* ogród ogrod* traw* łąk* pole polu pola polem płatk* nasion* korzeń korzeni* wiosn* wiosen* gór góry górę górach dolin* ziemi* ziemia przyrod* natur* ptak* motyl* wiatr* wietr* jesień jesien* jabłk*
+nature es árbol* bosque* selva hoja hojas flor flores jardín* hierba campo* pétalo* semilla* raíz raíces primavera montaña* tierra* naturaleza pájaro* mariposa* viento* otoño
+nature pt árvore* floresta* selva folha* flor flores jardim jardins grama campo* pétala* semente* raiz raízes primavera montanha* terra* natureza pássaro* borboleta* vento* outono
+nature fr arbre* forêt* jungle feuille* fleur* jardin* herbe* champ champs pétale* graine* racine* printemps montagne* terre* nature oiseau* papillon* vent vents automne
+nature de baum bäume wald wälder dschungel blatt blätter blume* blüh* blüte* garten gärten gras wiese* feld felder samen wurzel* frühling* berg berge erde natur* vogel vögel schmetterling* wind winde herbst*
+nature it albero alberi bosco boschi foresta giungla foglia foglie fiore fiori giardin* erba campo campi petal* seme semi radic* primavera montagn* terra natura uccell* farfall* vento venti autunno
+nature ru дерев* лес леса лесу ліс лісу лист* цвет* цвіт* квіт* сад саду сады трава траве траву поле поля лепест* пелюст* весна весны весной весн* гора горы горами земл* природ* птиц* птах* бабоч* метелик* ветер ветр* вітер вітр* осень осін*
+nature ja はな* ハナ* フラワー* さくら* サクラ* もり はる* かぜ* カゼ* ちょうちょ* バタフライ* ことり*
+nature ko 꽃 꽃잎* 꽃이* 꽃을* 꽃처럼* 나무* 숲 봄 봄날* 봄바람* 바람* 나비* 새들* 잔디* 정원* 가을* 낙엽* 벚꽃*
+nature han 花咲桜樱櫻森林草葉樹树風风春芽庭園园鳥鸟蝶山野秋蕾
+toxic en toxic poison poisonous venom acid radioactive nuclear zombie monster demon demonic devil evil wicked satan lucifer beast creature alien ghost ghostly haunt haunted phantom curse cursed creep creepy freak freaky crazy crazier insane insanity mad madness madman lunatic psycho psychopath maniac mental sick sickness virus disease infection plague parasite snake serpent spider scorpion vampire werewolf witchcraft voodoo nightmare horror terror terrify scary scared scare scream fear afraid panic paranoid paranoia anxiety drug drugs pill dope addict addicted addiction high slime glitch villain twisted sinister ritual clown
+toxic pl truci* trują* toksy* jad jadu jadem potw* demon* diab* diabeł szatan* zły złe zło bestia bestie duch ducha duchy duchów nawiedz* przeklę* klątw* szal* szał* szalon* wariat* wariac* obłęd* obłąk* psychol* psycho* chor* wirus* zaraz* wąż węż* pająk* wampir* koszmar* strach* strasz* przeraż* boję bać lęk lęki lęku krzyk* krzycz* panik* narkotyk* uzależn* zombi* klaun*
+toxic es tóxic* veneno* zombi* monstruo* demonio* diablo* mal malo maldit* maldición bestia* fantasma* loco loca locos locura demente enfermo enferma virus serpiente* araña* vampiro* pesadilla* horror terror miedo* grita* grito pánico droga* adict* bruja*
+toxic pt tóxic* veneno* zumbi* monstro* demônio* diabo* mal maldit* maldição fera besta fantasma* louco louca loucura doente vírus serpente* cobra aranha* vampiro* pesadelo* horror terror medo* grita* grito pânico droga* vici* bruxa*
+toxic fr toxique* poison* venin zombie* monstre* démon* diable* mal maudit* malédiction bête fantôme* fou folle folie malade* maladie* virus serpent* araignée* vampire* cauchemar* horreur terreur peur* cri crie crier panique* drogue* accro sorcière*
+toxic de toxisch* gift giftig* zombie* monster* dämon* teufel* böse böser bestie geist geister fluch verflucht* verrückt* wahnsinn* irre krank* virus schlange* spinne* vampir* albtraum alptraum* horror terror angst ängste schrei* panik* droge* süchtig* sucht hexe*
+toxic it tossic* veleno zombi* mostro mostri demon* diavol* male maledett* maledizione bestia fantasm* pazzo pazza pazzi pazzia folle follia malat* virus serpent* ragno vampir* incubo incubi orrore terrore paura paure urla* urlo grida* panico droga* strega*
+toxic ru яд ядом токсич* отрав* отрут* зомби* монстр* чудовищ* чудовиськ* демон* дьявол* диявол* чёрт* чорт* зло злой зверь призрак* привид* прокля* безум* божев* сумасш* псих* болен больн* хвор* вирус* змея змей змія паук* вампир* кошмар* страх* страш* боюсь боюся крик* крич* кричу паник* наркотик* ведьм* відьм*
+toxic ja モンスター* ゴースト* おばけ* オバケ* デビル* ゾンビ* ポイズン* ホラー* クレイジー* こわ* コワ* ウイルス* ウィルス* バグ* エラー* のろい* どく ドク
+toxic ko 독 독이* 괴물* 악마* 유령* 귀신* 저주* 미치* 미친* 미쳐* 미쳤* 좀비* 악몽* 공포* 무서* 두려* 비명* 바이러스* 중독* 마녀* 뱀 거미*
+toxic han 毒鬼悪惡恶狂呪咒蛇妖怪魔恐怖嘆獣兽病癌
+storm en storm stormy thunder thunderstorm thunderbolt lightning electric electrical electricity volt voltage shock shockwave power powerful powerless energy current plug static battery neon laser cyber robot machine engine turbo nitro speed speeding fast faster fastest race racer racing hurricane tornado cyclone tempest whirlwind earthquake siren alarm warning emergency signal radio zap flash strobe switch overload circuit wire charge
+storm pl burz* burza grzmot* grzmi* piorun* błyskawic* elektry* prąd* napięci* energi* moc mocy mocą huragan* tornad* sztorm* trzęsieni* syren* alarm* neon* laser* robot* maszyn* silnik* pręd* szybk* pędz* sygnał*
+storm es tormenta* trueno* relámpago* eléctric* electricidad energía poder huracán* tornado* terremoto* sirena* alarma* neón láser* robot* máquina* motor* veloc* rápid*
+storm pt tempestade* trovão trovões relâmpago* elétric* eletricidade energia poder furacão* tornado* terremoto* sirene* alarme* neon laser* robô* máquina* motor* veloc* rápid*
+storm fr orage* tonnerre* foudre* tempête* électri* énergie pouvoir* ouragan* tornade* sirène* alarme* néon* laser* robot* machine* moteur* vitesse* rapide*
+storm de sturm* stürm* gewitter* donner* blitz* elektr* strom energie* macht mächt* orkan* tornado* erdbeben* sirene* alarm* neon* laser* roboter* maschine* motor* schnell*
+storm it tempest* tuono tuoni fulmin* lamp* elettric* elettricità energia potere uragan* tornado terremot* siren* allarm* neon laser robot macchin* motor* veloc*
+storm ru гроза грозы грозу гроз* гром* грім* молни* блискав* электр* електр* энерги* енергі* ток току сила силы силу буря бури бурю шторм* ураган* сирен* тривог* неон* лазер* робот* машин* мотор* скорост* швидк*
+storm ja サンダー* ビリビリ* エネルギー* パワー* スイッチ* サイレン* モニタリング* アラーム* ネオン* マシン* ロボット* スピード* レーザー* シグナル* ショック* エンジン*
+storm ko 번개* 천둥* 폭풍* 전기* 전류* 에너지* 파워* 힘 힘을* 사이렌* 네온* 레이저* 로봇* 기계* 속도* 스피드* 경보* 신호*
+storm han 雷電电嵐岚閃闪速警颱迅
+party en party partying dance dancer dancing dancefloor disco club clubbing dj music musical melody melodic rhythm beat bass drum drummer guitar piano violin trumpet song sing singer sang sung chorus karaoke concert festival carnival parade celebrate celebration confetti birthday rainbow colorful colourful colour color kaleidoscope prism groove groovy funk funky jump bounce shake twerk twist boogie tango salsa samba reggaeton hiphop rave weekend friday saturday circus happy happier happiest happiness joy joyful laugh laughter smile smiling fun funny cheers tequila vodka whiskey dice jackpot casino vegas arcade
+party pl impre* imprez* tań* tańcz* tańca taniec taneczn* zatań* klub* muzyk* melodi* rytm* bit bity bitu bas basy gitar* pianin* śpiew* zaśpiew* piosen* piosnk* pieśń pieśni refren* koncert* festiwal* karnawał* urodzin* świętuj* tęcz* kolorow* kolor* skacz* skakać weekend* piątek sobot* szczęś* radoś* śmiech* śmiej* uśmiech* zabaw* wódk* disco*
+party es fiesta* baila* bailo baile bailes discoteca club música ritmo* canción canciones canta* canto concierto carnaval arcoíris colores color salsa reggaetón perreo* salta* feliz felices felicidad alegr* risa* ríe sonrisa* sonríe* tequila rumba
+party pt festa* balada dança* dançar música* ritmo* canção canções canta* canto carnaval arco-íris cores cor samba funk pula* feliz felizes felicidade alegr* riso sorri* cachaça
+party fr fête* danse* danser musique* rythme* chanson* chante* chanter concert* carnaval arc-en-ciel couleur* saute* heureu* bonheur joie* rire* rit sourire* souris disco*
+party de party* feier* tanz* tänz* musik* rhythmus* beat* lied lieder sing* singt konzert* karneval regenbogen* farbe* bunt* spring* wochenende glücklich* glück freude* lach* lächel* disko* disco*
+party it festa feste ball* balla* ballare ballo musica ritmo canzone canzoni canta* cantare canto concert* carnevale arcobaleno colori colore salta* felic* gioia ridere ride sorris* discotec*
+party ru вечерин* вечірк* танц* клуб* музык* музик* мелоди* ритм* бит биты песн* пісн* пой пою поёт поют співа* концерт* карнавал* радуг* веселк* прыг* стриба* счаст* щаст* радост* радіст* смех* сміх* смей* смій* улыб* усміх* праздник* свято
+party ja ダンス* ダンサー* パーティ* リズム* メロディ* ビート* ミュージック* うた* ウタ* ステップ* ホップ* ジャンプ* ギター* ピアノ* ドラム* ディスコ* レインボー* カラフル* ハッピー* わら* えがお* おど* スマイル* カーニバル* パッパ*
+party ko 춤 춤을* 춤추* 파티* 음악* 노래* 리듬* 멜로디* 비트* 클럽* 무지개* 축제* 행복* 웃어* 웃음* 웃는* 웃고* 미소* 기타* 피아노* 뛰어* 콘서트* 신나*
+party han 踊舞歌唄音楽樂乐虹祭笑幸喜跳唱曲奏宴遊祝彩
+strong en life live alive living forever never always lost lose loser broken break breakdown broke shatter crash collapse fall fell fallen falling destroy destroyed destruction ruin freedom free liberty escape runaway secret mystery promise lie liar lying betray betrayal trust truth faith believe believer hope hopeless destiny fate memory memories remember forget forgotten forgive goodbye farewell sorry regret mistake shame guilty innocent strong stronger strongest strength brave courage warrior hero legend legendary rise revolution rebel riot chaos chaotic anarchy danger dangerous risk alone empty hollow silence silent quiet loud scream shout whisper echo world home childhood youth young time destiny future past history perfect beautiful beauty gorgeous pretty wild wildest reckless fearless limitless unstoppable invincible immortal survive survivor stay leave prison cage chain gravity mirror mask game control obsession desperate fiction reality destination road highway journey
+strong pl życi* żyje żyć żyję żyjesz zawsze nigdy zgub* zagub* strac* stracon* złam* złama* rozbi* rozpad* upad* upaść spad* spada* znisz* zniszcz* ruin* wolnoś* wolny wolna wolni ucie* uciek* sekret* tajemni* obiec* obietnic* kłam* kłamstw* zdrad* zaufa* prawd* wiara wiary wiarę wierz* uwierz* nadziej* przeznacz* los losu losem wspomni* wspomin* pamięt* pamięć pamięci zapomn* zapomin* wybacz* żegnaj* pożegna* przepraszam przeprasz* żałuj* siła siły siłę siłą siln* odwag* odważn* wojownik* bohater* legend* rewolucj* bunt* chaos* niebezpiecz* pustk* pust* cisza ciszy ciszę ciszą cich* głośn* szept* szepcz* echo świat* dom domu domem młod* młodoś* przyszłoś* przeszłoś* pięk* dzik* więzieni* klatk* łańcuch* lustr* maska maski maskę gra grę kontrol* droga drogi drogę drogą
+strong es vida vidas vive vivir vivo siempre nunca jamás perdid* perder roto rota romper rompe* caer caigo cae destru* libre* libertad escapa* huir secreto* misterio promesa* prometo mentira* mentiros* traición verdad* fe esperanza* destino memoria* recuerd* olvid* perdón perdona* adiós fuerte* fuerza* valiente* guerrer* héroe* leyenda* revolución caos peligr* vacío vacía silencio grito* susurr* eco mundo* hogar casa juventud joven tiempo futuro pasado hermos* bonita bell* salvaj* sobreviv* prisión jaula cadena* espejo juego control* camino*
+strong pt vida vidas vive viver vivo sempre nunca jamais perdid* perder quebrad* quebra* cair caio destru* livre* liberdade escapa* fugir segredo* mistério promessa* prometo mentira* mentiros* traição verdade* fé esperança* destino memória* lembr* esquec* perdão perdoa* adeus forte* força* corajos* guerreir* herói* lenda* revolução caos perig* vazio vazia silêncio grito* sussurr* eco mundo* lar casa juventude jovem tempo futuro passado lind* bonita bel* selvag* sobreviv* prisão jaula corrente* espelho jogo control* caminho* estrada*
+strong fr vie vies vivre vivant* vis toujours jamais perdu* perdre brisé* briser casse* tomber tombe* chute* détrui* libre* liberté* évad* fuir secret* mystère* promesse* promets mensonge* menteu* trahi* trahison vérité* foi espoir* destin* mémoire* souven* oubli* pardon* adieu* force* fort forte courage* guerrier* héros légende* révolution* chaos danger* vide* silence* cris murmur* écho monde* maison jeunesse jeune* temps futur passé beau belle beauté* sauvage* surviv* prison* cage* chaîne* miroir* masque* jeu route* chemin*
+strong de leben* lebt lebe immer niemals nie verlor* verlier* zerbroch* zerbrech* brech* bricht kaputt fallen falle fällt zerstör* frei* freiheit flucht flieh* geheim* versprech* versprich* lüge* lügner* verrat* vertrau* wahrheit* glaube* glaubst hoffnung* hoffe schicksal* erinner* vergess* vergiss* verzeih* lebwohl abschied* stark* stärke* kraft kräfte mut mutig* krieger* held helden legende* revolution* chaos gefahr* gefährlich* leer* leere stille* laut* flüster* echo welt* heimat zuhause jugend* jung* zeit zukunft vergangen* schön* schönheit wild* überleb* gefängnis käfig* kette* spiegel* maske* spiel* straße* weg wege
+strong it vita vite vivere vivo vive sempre mai perso persa perdut* perder* rotto rotta rompe* cadere cado cade distru* libero libera liberi libertà scapp* fugg* segret* mister* promess* prometto bugi* tradi* verità fede speranza* spero destino memori* ricord* dimentic* perdon* addio forte forti forza coraggio* guerrier* eroe eroi leggend* rivoluzion* caos pericol* vuoto vuota silenzi* sussurr* eco mondo casa gioventù giovane* tempo futuro passato bello bella belli bellezza selvagg* sopravviv* prigion* gabbia caten* specchi* maschera gioco strada strade
+strong ru жизн* житт* живу живи живой живая живём жить всегда завжди никогда ніколи навсегда потеря* загуби* слом* разби* розби* падат* падаю падает упал* упад* разруш* свобод* воля вільн* беги бежать секрет* тайн* таємн* обеща* обіця* ложь лжи брехн* предат* зрад* правд* вера віра верю вірю верить надежд* надія надії судьб* доля памят* пам'ят* помню забуд* забы* забут* прости прощай* прощав* сильн* смел* сміл* герой геро* легенд* революц* хаос* опасн* небезпеч* пуст* тишин* тиш* шёпот* шепот* шепіт* эхо мир мира мире світ світу дом домой дім молод* время времени час будущ* майбутн* прошл* минул* красив* красот* красив* дик* тюрьм* клетк* цеп* зеркал* дзеркал* маск* игра игры гра дорог* путь пути шлях*
+strong ja いのち* イノチ* えいえん* ずっと* さよなら* サヨナラ* バイバイ* うそ* ウソ* ホント* ひみつ* ヒミツ* やくそく* きぼう* ゼツボウ* リアル* フィクション* ゲーム* ヒーロー* サイレント* きみのこえ* さけ* つよ* こわれ*
+strong ko 인생* 생명* 살아* 영원히* 언제나* 절대* 잃어* 부서* 부숴* 무너* 추락* 떨어* 자유* 비밀* 약속* 거짓* 배신* 진실* 믿음* 믿어* 희망* 운명* 기억* 추억* 잊어* 잊지* 용서* 안녕* 미안* 강한* 강해* 용기* 전사* 영웅* 전설* 혁명* 위험* 텅빈* 침묵* 소리쳐* 외쳐* 세상* 세계* 시간* 미래* 과거* 아름다* 예쁜* 거울* 가면* 이별* 끝없*
+strong han 命永遠远嘘謊谎絶绝叫壊坏破砕碎消強强運运奇跡蹟迹世界生未時间間忘憶忆真偽伪力勇英雄牢鎖锁鏡镜孤独獨傷望夕旅道声聲涯果限極极
+#ff3b30 en red
+#e0143c en crimson carmine cardinal
+#ff2a12 en scarlet vermilion vermillion
+#a3123a en burgundy maroon wine claret bordeaux merlot oxblood
+#e0115f en ruby
+#b22222 en brick firebrick rust rusty
+#ff2d55 en cherry
+#d62246 en raspberry cranberry
+#ff8a1f en orange tangerine pumpkin clementine mandarin carrot
+#ff7e5f en coral salmon
+#ffb48a en peach peachy apricot
+#ffbf1f en amber saffron marigold
+#d98c3f en copper bronze ginger
+#cc7722 en ochre ocher sienna terracotta caramel
+#ffe135 en yellow lemon canary mustard daffodil
+#fff0b8 en blonde blond cream ivory vanilla champagne beige ecru
+#e5c29a en tan sand sandy nude khaki sepia taupe
+#34d058 en green greenish
+#b6ff2e en lime chartreuse
+#10b981 en emerald jade malachite
+#8a9a2b en olive moss khakis
+#7dffc8 en mint minty seafoam celadon
+#8fbf8f en sage pistachio matcha
+#2fbf71 en shamrock viridian
+#3d8bff en blue bluish
+#5bc0ff en azure cerulean
+#2a5bff en cobalt ultramarine sapphire
+#3551c9 en navy
+#a9c8ff en periwinkle cornflower
+#19d3da en cyan aqua turquoise aquamarine
+#14a8a0 en teal petrol
+#5b6ee1 en denim
+#a855f7 en purple purplish violet amethyst
+#6a5cff en indigo
+#c9a7ff en lavender lilac wisteria heather
+#8e3b7a en plum aubergine eggplant mulberry
+#c9a0c4 en mauve orchid thistle
+#ff2bd6 en magenta fuchsia
+#ff6fb5 en pink pinkish bubblegum
+#ff5c8a en rose rosy
+#ff007f en flamingo cerise
+#a5673f en brown brownish chocolate coffee mocha chestnut mahogany hazel cocoa umber walnut cinnamon brunette
+#ffffff en white pearl alabaster porcelain
+#000000 en black onyx ebony jet noir charcoal
+#a7adb8 en gray grey greyish grayish slate graphite gunmetal
+#d6dde8 en silver silvery platinum chrome steel metallic
+#ff3b30 pl czerwon* czerwień czerwieni*
+#e0143c pl karmaz* szkarłat*
+#a3123a pl bordow* bordo burgund*
+#ff8a1f pl pomarańcz*
+#ff7e5f pl koralow* łososiow*
+#ffbf1f pl bursztyn*
+#ffe135 pl żółt* żółć
+#34d058 pl zielon* zieleń zieleni*
+#b6ff2e pl limonkow*
+#10b981 pl szmaragd*
+#8a9a2b pl oliwkow*
+#7dffc8 pl miętow* seledyn*
+#3d8bff pl niebiesk*
+#5bc0ff pl błękit* lazur*
+#2a5bff pl szafir* kobalt*
+#3551c9 pl granatow*
+#19d3da pl turkus*
+#a855f7 pl fiolet* purpur*
+#c9a7ff pl lawend* liliow* lila
+#ff6fb5 pl różow* róż
+#ff5c8a pl róża róże róży różę różą
+#a5673f pl brązow* brąz czekolad*
+#fff0b8 pl beżow* kremow* blond*
+#ffffff pl biał* biel bieli* białą
+#000000 pl czarn* czerń czerni*
+#a7adb8 pl szar* szarość
+#d6dde8 pl srebr* platyn*
+#ff3b30 es rojo rojos roja rojas colorad*
+#e0143c es carmesí escarlata
+#a3123a es vino granate
+#ff8a1f es naranja* anaranjad*
+#ffe135 es amarill*
+#34d058 es verde*
+#10b981 es esmeralda*
+#3d8bff es azul azules
+#5bc0ff es celeste*
+#19d3da es turquesa*
+#a855f7 es morad* violeta* púrpura*
+#c9a7ff es lila* lavanda
+#ff6fb5 es rosa rosas rosad*
+#a5673f es marrón marrones chocolate café
+#ffffff es blanc*
+#000000 es negr*
+#a7adb8 es gris grises
+#d6dde8 es platead*
+#ffcf40 es dorad*
+#ff3b30 pt vermelh*
+#e0143c pt carmesim escarlate
+#ff8a1f pt laranja* alaranjad*
+#ffe135 pt amarel*
+#34d058 pt verde*
+#10b981 pt esmeralda*
+#3d8bff pt azul azuis
+#19d3da pt turquesa*
+#a855f7 pt rox* violeta* púrpura*
+#c9a7ff pt lilás lavanda
+#ff6fb5 pt rosa rosas
+#a5673f pt marrom marrons castanh* chocolate
+#ffffff pt branc*
+#000000 pt pret* negr*
+#a7adb8 pt cinza cinzent*
+#d6dde8 pt prata pratead*
+#ffcf40 pt dourad*
+#ff3b30 fr rouge*
+#e0143c fr écarlate* cramoisi*
+#a3123a fr bordeaux
+#ff8a1f fr orange*
+#ffe135 fr jaune*
+#34d058 fr vert verte verts vertes
+#10b981 fr émeraude*
+#3d8bff fr bleu*
+#5bc0ff fr azur
+#19d3da fr turquoise*
+#a855f7 fr violet* pourpre* mauve*
+#c9a7ff fr lilas lavande
+#ff6fb5 fr rose roses
+#a5673f fr marron* brun brune bruns brunes chocolat
+#fff0b8 fr blond*
+#ffffff fr blanc*
+#000000 fr noir*
+#a7adb8 fr gris grise grises
+#d6dde8 fr argenté*
+#ffcf40 fr doré*
+#ff3b30 de rot rote* roten roter rotes
+#e0143c de scharlach* purpurrot
+#a3123a de weinrot bordeaux
+#ff8a1f de orange*
+#ffe135 de gelb*
+#34d058 de grün*
+#10b981 de smaragd*
+#3d8bff de blau*
+#5bc0ff de himmelblau* azurblau*
+#3551c9 de dunkelblau* marineblau
+#19d3da de türkis*
+#a855f7 de lila violett* purpur*
+#c9a7ff de lavendel flieder
+#ff6fb5 de rosa pink*
+#ff5c8a de rose rosen
+#a5673f de braun* schokolade
+#fff0b8 de blond* beige
+#ffffff de weiße weißen weißer weißes weißem schneeweiß*
+#000000 de schwarz*
+#a7adb8 de grau*
+#d6dde8 de silber*
+#ff3b30 it rosso rossa rossi rosse
+#e0143c it scarlatt* cremisi
+#ff8a1f it arancion*
+#ffe135 it giall*
+#34d058 it verde verdi
+#10b981 it smerald*
+#3d8bff it blu
+#5bc0ff it azzurr* celeste
+#19d3da it turchese*
+#a855f7 it viola porpora
+#c9a7ff it lilla lavanda
+#ff6fb5 it rosa rose
+#a5673f it marrone marroni cioccolat*
+#ffffff it bianc*
+#000000 it nero nera neri nere
+#a7adb8 it grigi*
+#d6dde8 it argent*
+#ffcf40 it dorat*
+#ff3b30 ru красн* червон*
+#e0143c ru алый алая алое алые алых алым багров* малинов*
+#a3123a ru бордов*
+#ff8a1f ru оранжев* помаранчев* рыж* руд*
+#ffe135 ru жёлт* желт* жовт*
+#34d058 ru зелен* зелён*
+#10b981 ru изумруд* смарагд*
+#3d8bff ru синий синя* синее синие синих синим синей синью сині синь
+#5bc0ff ru голуб* блакит* лазур*
+#19d3da ru бирюзов* бірюзов*
+#a855f7 ru фиолетов* фіолетов* пурпур*
+#c9a7ff ru сиренев* лилов*
+#ff6fb5 ru розов* рожев*
+#ff5c8a ru роза розы розу розой роз троянд*
+#a5673f ru коричнев* шоколад*
+#ffffff ru белый белая белое белые белых белым белой белую біл*
+#000000 ru чёрн* черн* чорн*
+#a7adb8 ru серый серая серое серые серых серым серой сірий сіра сіре сірі
+#d6dde8 ru серебр* серебрист* срібн*
+#ff3b30 ja あかい あかく レッド* まっか*
+#e0143c ja クリムゾン* スカーレット*
+#ff8a1f ja オレンジ*
+#ffe135 ja イエロー* きいろ*
+#34d058 ja グリーン* みどり*
+#10b981 ja エメラルド*
+#3d8bff ja ブルー ブルーの ブルーな ブルーに
+#5bc0ff ja スカイブルー*
+#a855f7 ja パープル* バイオレット* むらさき*
+#ff6fb5 ja ピンク*
+#ff5c8a ja ローズ* バラ*
+#a5673f ja ブラウン* チョコレート*
+#ffffff ja ホワイト* まっしろ* 真っ白*
+#000000 ja ブラック* まっくろ* 真っ黒*
+#a7adb8 ja グレー* グレイ* はいいろ* 灰色*
+#d6dde8 ja シルバー*
+#ff3b30 ko 빨간* 빨강* 빨갛* 붉은* 붉게* 레드*
+#ff8a1f ko 주황* 오렌지*
+#ffe135 ko 노란* 노랑* 노랗* 옐로*
+#34d058 ko 초록* 녹색* 그린*
+#3d8bff ko 파란* 파랑* 파랗* 푸른* 블루*
+#5bc0ff ko 하늘색*
+#a855f7 ko 보라* 보랏* 퍼플*
+#ff6fb5 ko 분홍* 핑크*
+#ff5c8a ko 장미*
+#a5673f ko 갈색* 초콜릿*
+#ffffff ko 하얀* 하양* 하얗* 흰 새하얀* 화이트*
+#000000 ko 검은* 검정* 까만* 까맣* 블랙*
+#a7adb8 ko 회색* 잿빛*
+#d6dde8 ko 은색* 은빛* 실버*
+#ffcf40 ko 금색* 금빛*
+#ff3b30 han 赤紅红
+#e0143c han 緋绯朱茜
+#ff8a1f han 橙
+#ffe135 han 黄
+#34d058 han 緑绿
+#10b981 han 翠碧
+#3d8bff han 青藍蓝蒼苍
+#a855f7 han 紫
+#ff6fb5 han 粉
+#ff5c8a han 薔蔷薇玫瑰
+#a5673f han 茶褐棕
+#ffffff han 白
+#000000 han 黒黑
+#a7adb8 han 灰
+#ff3fa4 two hot_pink
+#ffb3d1 two baby_pink
+#9fd3ff two baby_blue
+#6cc7ff two sky_blue
+#3a47b8 two midnight_blue
+#3551c9 two navy_blue
+#3a63ff two royal_blue
+#1f8fd6 two ocean_blue
+#2ad4ff two electric_blue
+#c4f0ff two ice_blue
+#6f9cc4 two steel_blue
+#b9dcf0 two powder_blue
+#c1001f two blood_red
+#ff4b1f two blood_orange
+#ff2347 two cherry_red
+#e0115f two ruby_red
+#a3123a two wine_red
+#e83b63 two rose_red
+#ff3a14 two fire_red
+#ff1f3d two candy_red
+#f2a58e two rose_gold
+#10b981 two emerald_green
+#2e9d4f two forest_green
+#8a9a2b two olive_green
+#9dff2e two lime_green
+#7dffc8 two mint_green
+#2fbf9b two sea_green
+#5cff3c two neon_green
+#ff2fb3 two neon_pink
+#2ab8ff two neon_blue
+#b6ff00 two acid_green
+#000000 two jet_black
+#000000 two pitch_black
+#ffffff two snow_white
+#fff8e8 two off_white
+#ffffff two pearl_white
+#e0641b two burnt_orange
+#7b3ff2 two royal_purple
+#7a2be0 two deep_purple
+#3a55d0 two dark_blue
+#9fd3ff two light_blue
+#c01a2e two dark_red
+#23914a two dark_green
+#97f0a5 two light_green
+#ffb8d6 two light_pink
