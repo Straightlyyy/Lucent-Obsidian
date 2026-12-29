@@ -28,3 +28,4 @@ asset pack (https://www.minimax.io/brand-vi), normalised to the 24-unit artboard
 
 Stage's romanized words use a repacked mecab-ipadic dictionary, pinyin-pro (MIT) and es-hangul (MIT): their notices are in
 `crates/lucent-app/src/stage/ROMAN-LICENSES.txt`.
+- Word timings from the [AMLL TTML database](https://github.com/amll-dev/amll-ttml-db) (contributors' work under CC0 1.0), fetched one song at a time.

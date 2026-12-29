@@ -40,6 +40,21 @@ pub async fn fetch_for(source: &str, artist: &str, title: &str, album: &str, dur
     found
 }
 
+pub fn own_dir() -> std::path::PathBuf {
+    crate::storage::db::data_dir().join("lyrics")
+}
+
+pub fn own(artist: &str, title: &str, duration_ms: i64) -> Option<Vec<Line>> {
+    let dir = own_dir();
+    if !dir.exists() && std::fs::create_dir_all(&dir).is_ok() {
+        let _ = std::fs::write(dir.join("How to use this folder.txt"), HOW);
+    }
+    let secs = if duration_ms > 0 { (duration_ms + 500) / 1000 } else { 0 };
+    super::lyric_sources::own(&dir, &super::lyric_sources::Track { artist: artist.into(), title: title.into(), album: String::new(), secs })
+}
+
+const HOW: &str = "Put your own timed lyrics here. Lucent uses them before anything it finds online.\r\n\r\nName the file like the song:\r\n  Artist - Title.lrc\r\n  Title.lrc\r\n\r\nWorks with .lrc, .ttml, .srt and .vtt files. A new file is used the next time the song starts.\r\n";
+
 pub(super) fn client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
         .connect_timeout(Duration::from_secs(8))

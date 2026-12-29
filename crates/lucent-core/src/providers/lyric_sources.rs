@@ -27,6 +27,7 @@ enum Service {
     // The better timed ones first: the order breaks ties.
     LyricsPlus,
     Unison,
+    Amll,
     Binimum,
     Lrcmux,
     Lrclib,
@@ -34,13 +35,14 @@ enum Service {
     LrclibTitle,
     Kugou,
     Netease,
+    Qq,
     /// Not a service: the song in another length (single, album, remaster). Only its words are of use.
     Edition,
 }
 use Service::*;
 
 /// Asked together; the second ones only when no word is timed in the first.
-const WAVES: [&[Service]; 2] = [&[LyricsPlus, Unison, Lrclib], &[Binimum, Lrcmux, LrclibTitle, Kugou, Netease]];
+const WAVES: [&[Service]; 2] = [&[LyricsPlus, Unison, Lrclib], &[Amll, Binimum, Lrcmux, LrclibTitle, Kugou, Netease, Qq]];
 
 type Found = Vec<(Service, Vec<Line>)>;
 
@@ -190,15 +192,34 @@ async fn ask(service: Service, client: &reqwest::Client, t: &Track) -> Result<Ve
             let v = json(client.get("https://lyrics.kugou.com/download").query(&q)).await?;
             one(krc(text(&v["content"])).map(|s| no_credits(rows(&s, '<', '>', true), t)).unwrap_or_default())
         }
+        Amll => {
+            const HOME: &str = "https://raw.githubusercontent.com/amll-dev/amll-ttml-db/main";
+            if let Ok(Some(id)) = netease_id(client, t).await {
+                let lines = file(client, &format!("{HOME}/ncm-lyrics/{id}.ttml")).await?.map(|s| ttml(&s)).unwrap_or_default();
+                if !lines.is_empty() {
+                    return Ok(one(lines));
+                }
+            }
+            for (mid, _) in qq_songs(client, t).await?.into_iter().take(2) {
+                let lines = file(client, &format!("{HOME}/qq-lyrics/{mid}.ttml")).await?.map(|s| ttml(&s)).unwrap_or_default();
+                if !lines.is_empty() {
+                    return Ok(one(lines));
+                }
+            }
+            Vec::new()
+        }
+        Qq => {
+            let mut out = Vec::new();
+            for (_, words) in qq_songs(client, t).await?.into_iter().take(2) {
+                let lines = no_credits(lyrics::parse_lrc(&words), t);
+                if !lines.is_empty() {
+                    out.push((true, lines));
+                }
+            }
+            out
+        }
         Netease => {
-            let words = format!("{artist} {title}");
-            let v = json(client.get("https://music.163.com/api/search/get").query(&[("s", words.as_str()), ("type", "1"), ("limit", "10")])).await?;
-            let mut hits = v["result"]["songs"].as_array().into_iter().flatten();
-            let by = |h: &Value| h["artists"].as_array().into_iter().flatten().map(|a| text(&a["name"])).collect::<Vec<_>>().join(", ");
-            let Some(id) = hits.find(|h| t.is(text(&h["name"]), &by(h), h["duration"].as_i64())).and_then(|h| h["id"].as_i64()) else {
-                return Ok(Vec::new());
-            };
-            let id = id.to_string();
+            let Some(id) = netease_id(client, t).await? else { return Ok(Vec::new()) };
             let q = [("id", id.as_str()), ("cp", "false"), ("lv", "0"), ("kv", "0"), ("tv", "0"), ("rv", "0"), ("yv", "0"), ("ytv", "0"), ("yrv", "0")];
             let v = json(client.get("https://music.163.com/api/song/lyric/v1").query(&q)).await?;
             let words = rows(text(&v["yrc"]["lyric"]), '(', ')', false);
@@ -214,6 +235,145 @@ async fn json(req: reqwest::RequestBuilder) -> Result<Value, String> {
         return Ok(Value::Null);
     }
     res.error_for_status().map_err(|e| e.to_string())?.json().await.map_err(|e| e.to_string())
+}
+
+async fn file(client: &reqwest::Client, url: &str) -> Result<Option<String>, String> {
+    let res = client.get(url).send().await.map_err(|e| e.to_string())?;
+    if res.status().as_u16() == 404 {
+        return Ok(None);
+    }
+    res.error_for_status().map_err(|e| e.to_string())?.text().await.map(Some).map_err(|e| e.to_string())
+}
+
+async fn netease_id(client: &reqwest::Client, t: &Track) -> Result<Option<String>, String> {
+    let words = format!("{} {}", t.artist, t.title);
+    let v = json(client.get("https://music.163.com/api/search/get").query(&[("s", words.as_str()), ("type", "1"), ("limit", "10")])).await?;
+    let by = |h: &Value| h["artists"].as_array().into_iter().flatten().map(|a| text(&a["name"])).collect::<Vec<_>>().join(", ");
+    let mut hits = v["result"]["songs"].as_array().into_iter().flatten();
+    Ok(hits.find(|h| t.is(text(&h["name"]), &by(h), h["duration"].as_i64())).and_then(|h| h["id"].as_i64()).map(|id| id.to_string()))
+}
+
+fn qq_hits(v: &Value, t: &Track) -> Vec<String> {
+    let songs = v["data"]["song"]["itemlist"].as_array().into_iter().flatten();
+    songs.filter(|h| t.is(text(&h["name"]), text(&h["singer"]), None)).map(|h| text(&h["mid"]).to_string()).filter(|m| !m.is_empty() && m.chars().all(|c| c.is_ascii_alphanumeric())).take(3).collect()
+}
+
+fn qq_words(v: &Value, t: &Track) -> Option<String> {
+    use base64::Engine;
+    let song = &v["song"]["data"]["track_info"];
+    let by = song["singer"].as_array().into_iter().flatten().map(|a| text(&a["name"])).collect::<Vec<_>>().join(", ");
+    if !t.is(text(&song["name"]), &by, song["interval"].as_i64().map(|s| s * 1000)) {
+        return None;
+    }
+    let bytes = base64::engine::general_purpose::STANDARD.decode(text(&v["words"]["data"]["lyric"])).unwrap_or_default();
+    Some(unescape(&String::from_utf8_lossy(&bytes)))
+}
+
+async fn qq_songs(client: &reqwest::Client, t: &Track) -> Result<Vec<(String, String)>, String> {
+    let mut mids = Vec::new();
+    for words in [t.title.clone(), format!("{} {}", t.title, t.artist)] {
+        let v = json(client.get("https://c.y.qq.com/splcloud/fcgi-bin/smartbox_new.fcg").query(&[("format", "json"), ("key", words.as_str())])).await?;
+        mids = qq_hits(&v, t);
+        if !mids.is_empty() {
+            break;
+        }
+    }
+    let mut out = Vec::new();
+    for mid in mids {
+        let data = serde_json::json!({
+            "comm": { "ct": 24, "cv": 0 },
+            "song": { "module": "music.pf_song_detail_svr", "method": "get_song_detail_yqq", "param": { "song_mid": mid } },
+            "words": { "module": "music.musichallSong.PlayLyricInfo", "method": "GetPlayLyricInfo", "param": { "songMID": mid } },
+        });
+        let v = json(client.get("https://u.y.qq.com/cgi-bin/musicu.fcg").query(&[("format", "json"), ("data", data.to_string().as_str())])).await?;
+        out.extend(qq_words(&v, t).map(|w| (mid, w)));
+    }
+    Ok(out)
+}
+
+fn unescape(s: &str) -> String {
+    [("&apos;", "'"), ("&#39;", "'"), ("&quot;", "\""), ("&nbsp;", " "), ("&lt;", "<"), ("&gt;", ">"), ("&amp;", "&")].iter().fold(s.to_string(), |s, (from, to)| s.replace(from, to))
+}
+
+pub(super) fn own(dir: &std::path::Path, t: &Track) -> Option<Vec<Line>> {
+    let named = names(t);
+    let mut found: Vec<(bool, std::path::PathBuf)> = std::fs::read_dir(dir)
+        .ok()?
+        .flatten()
+        .filter_map(|f| {
+            let path = f.path();
+            let kind = path.extension()?.to_str()?.to_ascii_lowercase();
+            if !["lrc", "ttml", "srt", "vtt"].contains(&kind.as_str()) {
+                return None;
+            }
+            let stem = path.file_stem()?.to_str()?.to_string();
+            let halves = stem.split_once(" - ");
+            let both = halves.is_some_and(|(a, b)| named.iter().any(|n| n.is(b, a, None) || n.is(a, b, None)));
+            let alone = || named.iter().any(|n| key(&n.title) == key(&stem) && !key(&stem).is_empty() || n.title.trim() == stem.trim());
+            (both || alone()).then_some((!both, path))
+        })
+        .collect();
+    found.sort();
+    found.into_iter().find_map(|(_, path)| {
+        let kind = path.extension()?.to_str()?.to_ascii_lowercase();
+        let lines = own_lines(&kind, &decode(&std::fs::read(&path).ok()?));
+        (!lines.is_empty() && synced(&lines)).then_some(lines)
+    })
+}
+
+fn decode(bytes: &[u8]) -> String {
+    match bytes {
+        [0xFF, 0xFE, rest @ ..] => String::from_utf16_lossy(&rest.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect::<Vec<_>>()),
+        [0xFE, 0xFF, rest @ ..] => String::from_utf16_lossy(&rest.chunks_exact(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect::<Vec<_>>()),
+        [0xEF, 0xBB, 0xBF, rest @ ..] => String::from_utf8_lossy(rest).into_owned(),
+        _ => String::from_utf8_lossy(bytes).into_owned(),
+    }
+}
+
+fn own_lines(kind: &str, src: &str) -> Vec<Line> {
+    match kind {
+        "ttml" => ttml(src),
+        "srt" | "vtt" => captions(src),
+        _ => {
+            let mut lines = lyrics::parse_lrc(src);
+            let tag = src.lines().find_map(|l| l.trim().strip_prefix("[offset:")?.strip_suffix(']')?.trim().trim_start_matches('+').parse::<i64>().ok());
+            for l in &mut lines {
+                let by = tag.unwrap_or(0).min(l.0);
+                l.0 -= by;
+                l.2.iter_mut().for_each(|w| w.0 -= by);
+            }
+            lines
+        }
+    }
+}
+
+fn captions(src: &str) -> Vec<Line> {
+    let mut rows = Vec::new();
+    let mut open: Option<(i64, i64, String)> = None;
+    let mut close = |open: &mut Option<(i64, i64, String)>| {
+        if let Some((from, to, words)) = open.take() {
+            rows.push(lyrics::line(from, to, Vec::new(), &unescape(&words)));
+        }
+    };
+    for row in src.lines().map(str::trim) {
+        if let Some((from, to)) = row.split_once("-->") {
+            close(&mut open);
+            let at = |s: &str| clock(&s.split_whitespace().next().unwrap_or_default().replace(',', "."));
+            open = at(from).zip(at(to)).map(|(from, to)| (from, to, String::new()));
+        } else if row.is_empty() {
+            close(&mut open);
+        } else if let Some((.., words)) = &mut open {
+            let mut inside = false;
+            words.push(' ');
+            words.extend(row.chars().filter(|c| {
+                let shown = !inside && *c != '<';
+                inside = if *c == '<' { true } else if *c == '>' { false } else { inside };
+                shown
+            }));
+        }
+    }
+    close(&mut open);
+    lyrics::with_gaps(rows)
 }
 
 fn text(v: &Value) -> &str {
@@ -623,6 +783,38 @@ mod tests {
 
     fn song(late: i64, words: bool) -> Vec<Line> {
         (0..6).map(|n| lyrics::line(1000 * n + late, 1000 * n + 900 + late, if words { vec![(1000 * n + late, format!("line {n}"))] } else { vec![] }, &format!("Line {n}")).0).collect()
+    }
+
+    #[test]
+    fn a_file_of_the_user_s_own_is_found_by_its_name() {
+        let dir = std::env::temp_dir().join(format!("lucent-own-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let t = track("temcandoanything", "Chances", 132);
+        assert_eq!(own(&dir, &t), None);
+        std::fs::write(dir.join("Other - Chances.lrc"), "[00:01.00]no\n[00:02.00]no").unwrap();
+        assert_eq!(own(&dir, &t), None);
+        std::fs::write(dir.join("chances.srt"), "1\n00:00:01,500 --> 00:00:03,000\n<i>one</i>\ntwo\n\n2\n00:00:04,000 --> 00:00:05,000\nthree &amp; four").unwrap();
+        let got = own(&dir, &t).unwrap();
+        assert_eq!(got.iter().filter(|l| !l.1.is_empty()).map(|l| (l.0, l.1.as_str())).collect::<Vec<_>>(), [(1500, "one two"), (4000, "three & four")]);
+        std::fs::write(dir.join("temcandoanything - Chances.lrc"), b"\xEF\xBB\xBF[offset:500]\n[00:01.00]a\n[00:02.00]b").unwrap();
+        assert_eq!(own(&dir, &t).unwrap().iter().map(|l| l.0).collect::<Vec<_>>(), [500, 1500]);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_qq_song_is_taken_by_name_and_length() {
+        let v = serde_json::json!({ "data": { "song": { "itemlist": [
+            { "mid": "001JfKjj1TzhDc", "name": "weathergirl", "singer": "FLAVOR FOLEY" },
+            { "mid": "0043diyB4YBgkc", "name": "weathergirl", "singer": "BFSM" },
+        ] } } });
+        assert_eq!(qq_hits(&v, &track("FLAVOR FOLEY", "weathergirl", 0)), ["001JfKjj1TzhDc"]);
+        let v = |secs: i64| serde_json::json!({
+            "song": { "data": { "track_info": { "name": "weathergirl", "singer": [{ "name": "FLAVOR FOLEY" }], "interval": secs } } },
+            "words": { "data": { "lyric": "WzAwOjAxLjAwXWl0JmFwb3M7cwpbMDA6MDIuMDBdb24=" } },
+        });
+        let t = track("FLAVOR FOLEY", "weathergirl", 200);
+        assert_eq!(qq_words(&v(200), &t).unwrap(), "[00:01.00]it's\n[00:02.00]on");
+        assert_eq!(qq_words(&v(260), &t), None);
     }
 
     #[test]

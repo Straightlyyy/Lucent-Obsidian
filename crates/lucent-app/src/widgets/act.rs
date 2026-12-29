@@ -544,6 +544,10 @@ static LYRICS: std::sync::LazyLock<std::sync::Mutex<HashMap<(String, i64), Value
 
 /// A track's timed lines as JSON, fetched once per session.
 pub(crate) async fn track_lyrics(source: &str, artist: &str, title: &str, album: &str, dur_ms: i64, early: lucent_core::providers::lyrics::Early<'_>) -> Result<Value, String> {
+    let (by, named) = (artist.to_string(), title.to_string());
+    if let Ok(Some(lines)) = tokio::task::spawn_blocking(move || lucent_core::providers::lyrics::own(&by, &named, dur_ms)).await {
+        return Ok(value(&lines));
+    }
     let key = (lyrics_key(artist, title), dur_ms / 1000);
     if let Some(lines) = LYRICS.lock().ok().and_then(|c| c.get(&key).cloned()) {
         return Ok(lines);
