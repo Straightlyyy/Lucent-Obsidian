@@ -682,7 +682,7 @@ const LEAVES = {
   sink: { ms: 460, step: 22, to: p => [{ opacity: 1, transform: p, filter: CLEAN, easing: "ease-out" }, { transform: `${p} scale(1.09)`, offset: .2, easing: "cubic-bezier(.6, 0, .9, .5)" }, { opacity: 1, offset: .5 }, { opacity: 0, transform: `${p} scale(.05)`, filter: "brightness(1) blur(3px)" }] },
   wipe: { ms: 260, step: 38, to: (p, w) => { const r = getComputedStyle(w.el).direction === "rtl"; return [{ opacity: 1, clipPath: OPEN }, { opacity: 1, clipPath: r ? "inset(-.8em 105% -.8em -.6em)" : "inset(-.8em -.6em -.8em 105%)" }]; } },
   flip: { ms: 440, step: 30, to: p => [{ opacity: 1, transform: `${p} translateY(-.5em) perspective(5em) rotateX(0deg) translateY(.5em)`, easing: "cubic-bezier(.5, 0, .9, .6)" }, { opacity: 1, offset: .65 }, { opacity: 0, transform: `${p} translateY(-.5em) perspective(5em) rotateX(105deg) translateY(.5em)` }] },
-  shatter: { ms: 620, step: 16, run: (w, go, o) => shards(w, go, o, 5) },
+  shatter: { ms: 820, step: 0, run: (w, go, o) => shards(w, go, o, { n: Math.round(Math.min(13, Math.max(6, 64 / w.el.parentNode.show.list.length))) }) },
   melt: { ms: 640, step: 24, to: p => [{ opacity: 1, transform: `${p} translateY(-.5em) scale(1) translateY(.5em)`, filter: CLEAN, easing: "cubic-bezier(.5, 0, .8, .5)" }, { opacity: 1, offset: .45 }, { opacity: 0, transform: `${p} translateY(-.4em) scale(.94, 2.1) translateY(.5em)`, filter: "brightness(1) blur(5px)" }],
     letter: () => ({ delay: between(0, 180), duration: between(380, 560), frames: [{ opacity: 1, transform: "translateY(-.5em) scale(1) translateY(.5em)", easing: "cubic-bezier(.5, 0, .8, .5)" }, { opacity: 1, offset: .5 }, { opacity: 0, transform: `translateY(-.35em) scale(.8, ${between(1.6, 2.7).toFixed(2)}) translateY(.6em)` }] }) },
   neon: { ms: 440, step: 20, to: p => blink(p).map(({ offset, easing, ...f }) => ({ ...f, offset: offset == null ? undefined : 1 - offset, easing: "steps(1)" })).reverse() },
@@ -750,17 +750,48 @@ function leave(box, room) {
   const old = document.querySelectorAll(".verse.gone");
   for (let n = 0; n < old.length - 2; n++) old[n].remove();
 }
-function shards(w, go, o, n) {
-  const box = w.el.parentNode, cx = between(35, 65), cy = between(35, 65), rim = [[-15, -40], [115, -40], [115, 140], [-15, 140]];
-  for (let k = 4; k < n; k++) { const e = k % 4, t = between(.3, .7), a = [[-15, -40], [115, -40], [115, 140], [-15, 140]], q = a[(e + 1) % 4]; rim.splice(rim.findIndex(r => r[0] === a[e][0] && r[1] === a[e][1]) + 1, 0, [a[e][0] + (q[0] - a[e][0]) * t, a[e][1] + (q[1] - a[e][1]) * t]); }
-  const p = pose(box.show.feel), wide = w.el.offsetWidth / parseFloat(getComputedStyle(w.el).fontSize);
-  rim.forEach((a, k) => {
-    const b = rim[(k + 1) % rim.length], c = w.el.cloneNode(true), dx = ((a[0] + b[0]) / 2 - cx) / 100 * Math.min(3, wide), dy = ((a[1] + b[1]) / 2 - cy) / 100;
-    Object.assign(c.style, { position: "absolute", left: w.el.offsetLeft + "px", top: w.el.offsetTop + "px", width: w.el.offsetWidth + "px", clipPath: `polygon(${cx}% ${cy}%, ${a[0]}% ${a[1]}%, ${b[0]}% ${b[1]}%)` });
-    box.append(c);
-    go(c, [{ opacity: 1, transform: p, easing: "cubic-bezier(.1, .7, .4, 1)" }, { opacity: 1, transform: `translate(${(dx * .45).toFixed(2)}em, ${(dy * .5 - .08).toFixed(2)}em) ${p} rotate(${(any(16)).toFixed(0)}deg)`, offset: .35, easing: "cubic-bezier(.5, 0, .9, .6)" }, { opacity: 1, offset: .6 }, { opacity: 0, transform: `translate(${(dx * .9).toFixed(2)}em, ${(dy * .6 + 1.7).toFixed(2)}em) ${p} rotate(${any(110).toFixed(0)}deg) scale(.7)` }], o);
-  });
+function cells(seeds, wide, tall) {
+  return seeds.map((a, i) => {
+    let poly = [[-.6, -.55], [wide + .6, -.55], [wide + .6, tall + .55], [-.6, tall + .55]];
+    seeds.forEach((b, k) => {
+      if (k === i || !poly.length) return;
+      const nx = b[0] - a[0], ny = b[1] - a[1], limit = (b[0] ** 2 + b[1] ** 2 - a[0] ** 2 - a[1] ** 2) / 2, side = q => q[0] * nx + q[1] * ny - limit;
+      poly = poly.flatMap((q, n) => { const r = poly[(n + 1) % poly.length], u = side(q), v = side(r), out = u <= 0 ? [q] : []; if (u < 0 !== v < 0) { const t = u / (u - v); out.push([q[0] + (r[0] - q[0]) * t, q[1] + (r[1] - q[1]) * t]); } return out; });
+    });
+    return poly;
+  }).filter(c => c.length > 2);
+}
+function shards(w, go, o, { n = 12, frost = false } = {}) {
+  const box = w.el.parentNode, e = emOf(w), wide = w.el.offsetWidth / e, tall = w.el.offsetHeight / e, p = pose(box.show.feel), dur = o.duration, clamp = (v, m) => Math.min(m, Math.max(0, v));
+  box.hit ||= { x: box.clientWidth * between(.3, .7), y: box.offsetHeight * between(.35, .65) };
+  const own = [(box.hit.x - w.el.offsetLeft) / e, (box.hit.y - w.el.offsetTop) / e], hit = frost ? [wide * between(.25, .75), tall * between(.35, .65)] : own, near = [clamp(hit[0], wide), clamp(hit[1], tall)];
+  const delay = frost ? o.delay : Math.hypot(near[0] - own[0], near[1] - own[1]) / (box.clientWidth / e) * 260 * dur / 800, crack = .2;
+  const seeds = Array.from({ length: n }, (_, k) => { const pull = k < n * .35 ? .55 : 0; return [between(0, wide) * (1 - pull) + near[0] * pull + any(.08), between(.05, tall) * (1 - pull) + near[1] * pull + any(.08)]; }), all = cells(seeds, wide, tall);
+  for (const c of all) {
+    const mx = c.reduce((a, q) => a + clamp(q[0], wide), 0) / c.length, my = c.reduce((a, q) => a + clamp(q[1], tall), 0) / c.length, dx = mx - hit[0], dy = my - hit[1], far = Math.hypot(dx, dy) || .1, push = between(1.3, 2.7) / (1 + far * .28);
+    const vx = dx / far * push + any(.35), vy = dy / far * push * .75 - between(.25, 1), spin = [any(1).toFixed(2), any(1).toFixed(2), any(.7).toFixed(2)], turn = between(140, 460) * (Math.random() < .5 ? -1 : 1), deep = between(-.35, .75), ex = (mx - wide / 2).toFixed(3), ey = (my - tall / 2).toFixed(3);
+    const at = t => `translate(${(vx * (1 - Math.exp(-1.9 * t)) / 1.15).toFixed(3)}em, ${(vy * t + 2.5 * t * t).toFixed(3)}em) ${p} translate(${ex}em, ${ey}em) perspective(5em) rotate3d(${spin.join()}, ${(turn * t).toFixed(1)}deg) scale(${(1 + deep * t).toFixed(3)}) translate(${-ex}em, ${-ey}em)`;
+    const gap = `translate(${(dx / far * .03).toFixed(3)}em, ${(dy / far * .03).toFixed(3)}em) ${p} translate(${ex}em, ${ey}em) perspective(5em) rotate3d(${spin.join()}, ${(turn * .012).toFixed(1)}deg) scale(1) translate(${-ex}em, ${-ey}em)`;
+    const piece = w.el.cloneNode(true);
+    Object.assign(piece.style, { position: "absolute", left: w.el.offsetLeft + "px", top: w.el.offsetTop + "px", width: w.el.offsetWidth + "px", clipPath: `polygon(${c.map(q => `${(q[0] / wide * 100).toFixed(1)}% ${(q[1] / tall * 100).toFixed(1)}%`).join(", ")})` });
+    box.append(piece);
+    go(piece, [{ opacity: 1, transform: at(0) }, { opacity: 1, transform: gap, offset: crack * .5 }, { opacity: 1, transform: gap, offset: crack }, ...[.12, .27, .45, .65, .85].map(t => ({ opacity: t > .6 ? 1 - (t - .5) * 1.5 : 1, transform: at(t), offset: crack + (1 - crack) * t })), { opacity: 0, transform: at(1) }], { duration: dur, delay });
+  }
   w.el.style.visibility = "hidden";
+  const onto = q => spot(w, [q[0] / wide - .5, q[1] / tall - .5]), lines = [], seen = new Set(), tone = frost ? "#bdeeff" : "#ffffff";
+  for (const c of all) c.forEach((q, k) => { const r = c[(k + 1) % c.length], key = [q, r].map(z => z.map(v => v.toFixed(2)).join()).sort().join("|"); if (seen.has(key)) return; seen.add(key); const f = z => Math.hypot(z[0] - near[0], z[1] - near[1]), d = [r[0] - q[0], r[1] - q[1]]; let t0 = 0, t1 = 1; for (const [v, u, lo, hi] of [[d[0], q[0], -.18, wide + .18], [d[1], q[1], .02, tall - .02]]) { if (Math.abs(v) < 1e-6) { if (u < lo || u > hi) return; continue; } const a = (lo - u) / v, b = (hi - u) / v; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); } if (t1 - t0 < .02) return; const a = [q[0] + d[0] * t0, q[1] + d[1] * t0], b = [q[0] + d[0] * t1, q[1] + d[1] * t1]; lines.push(f(a) < f(b) ? [onto(a), onto(b), f(a)] : [onto(b), onto(a), f(b)]); });
+  const reach = Math.max(.1, ...lines.map(l => l[2])), snap = dur * crack / 1000;
+  mote({ age: -delay / 1000, life: snap + .16, draw: (c, m) => {
+    const grown = Math.min(1, m.age / (snap * .8)) * 1.35, dim = m.age < snap ? 1 : Math.max(0, 1 - (m.age - snap) / .16);
+    c.lineCap = "round";
+    for (const [colour, thick, a] of [[tone, .05, .22], ["#ffffff", .016, .95]]) { c.strokeStyle = colour; c.lineWidth = Math.max(.7, e * thick); for (const [from, to, d] of lines) { const k = Math.min(1, (grown - d / reach) / .35); if (k <= 0) continue; c.globalAlpha = a * dim; c.beginPath(); c.moveTo(from.x, from.y); c.lineTo(from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k); c.stroke(); } }
+  } });
+  const colour = frost ? ["#b8ecff", "#7fd0ff", "#e6f8ff"] : [ink(w), "#ffffff"], wait = delay / 1000 + snap, heart = onto(near), some = frost ? 34 : Math.max(8, 26 - box.show.list.length);
+  burst(w, some, k => { const at = spot(w), a = Math.atan2(at.y - heart.y, at.x - heart.x) + any(.5), v = e * between(1.2, 5.5); mote({ ...at, age: -wait - between(0, .03), vx: Math.cos(a) * v, vy: Math.sin(a) * v * .8 - e * between(.3, 1.5), fall: e * 7.5, drag: .9, life: between(.45, 1), size: e * between(.05, .17), spin: any(12), rot: any(3), tumble: between(7, 18), img: sprite("shard", oneOf(colour)), fadeIn: .02 }); });
+  burst(w, frost ? 9 : 4, () => twinkle(spot(w), e, tone, { age: -wait - between(0, .16), vy: e * .4, fall: e * 2, life: between(.25, .5), size: e * between(.18, .42) }));
+  if (frost) burst(w, 8, () => puff(spot(w), e, "#cdf1ff", { age: -wait, vx: any(e * 1.6), vy: any(e * .5), drag: 2, life: between(.6, 1.1), size: e * between(.5, 1), a: .4 }));
+  if (frost || Math.hypot(near[0] - own[0], near[1] - own[1]) < .05) mote({ ...heart, age: -delay / 1000, life: snap + .2, size: e * 1.5, grow: .5, a: .75, img: sprite("glow", tone), add: true, fadeIn: .15 });
+  hot = Math.max(hot, performance.now() + delay + dur);
 }
 
 const MOTES = [], SPRITES = new Map(), TAU = Math.PI * 2;
@@ -812,6 +843,14 @@ function dots(w) {
     if (px[(y * wide + x) * 4 + 3] > 128) out.push([x / wide - .5, (y - 8) / high - .5]);
   }
   if (!out.length) out.push([0, 0]);
+  w.feet = [];
+  for (let x = 1; x < wide - 1; x += 2) {
+    let y = 63;
+    while (y > 0 && px[(y * wide + x) * 4 + 3] < 129) y--;
+    if (y > 0) w.feet.push([x / wide - .5, (y - 8) / high - .5]);
+  }
+  const base = Math.max(...w.feet.map(f => f[1])) - 14 / high;
+  w.feet = w.feet.filter((f, k) => f[1] > base && f[1] >= (w.feet[k - 2]?.[1] ?? -1) - .02 && f[1] >= (w.feet[k + 2]?.[1] ?? -1) - .02);
   return out;
 }
 function spot(w, d = oneOf(dots(w))) {
@@ -852,6 +891,13 @@ function crumble(w, go, o, { up = -.6, side = .6, tint, kind = "bit", add = fals
     mote({ ...at, age: -(o.delay + turn * rough) / 1000, life: between(.45, 1), vx: e * side * between(.2, 1.3), vy: e * (up + any(.5)), drag: .6, sway: e * .5, size: e * size * between(.6, 1.7), grow: -.6, spin: any(5), rot: any(3), img: sprite(kind, oneOf(tint)), add, fadeIn: .02 });
   }
 }
+function pour(drain) {
+  const n = 90, x = k => (-60 + 220 * k / n).toFixed(1), knots = Array.from({ length: 24 }, (_, k) => (k % 2 ? 1 : -.7) * between(5, 24)), wave = Array.from({ length: n + 1 }, (_, k) => { const t = k / n * 22, a = Math.floor(t), f = (1 - Math.cos((t - a) * Math.PI)) / 2; return knots[a] * (1 - f) + knots[a + 1] * f; }), far = drain ? [[160, 190], [-60, 190]] : [[160, -70], [-60, -70]];
+  const at = (y, rough) => `polygon(${[...wave.map((v, k) => `${x(k)}% ${(y + v * rough).toFixed(1)}%`), ...far.map(([a, b]) => `${a}% ${b}%`)].join(", ")})`;
+  return drain ? [at(-65, 0), at(38, 1), at(135, .8)] : [at(-65, 0), at(52, 1.3), at(175, .2)];
+}
+function feet(w) { dots(w); return w.feet?.length ? w.feet : w.dots; }
+const GORE = ["#d3001f", "#b80420", "#8d0016", "#ff2f45"];
 const FLAME = ["#fff1a8", "#ffb62e", "#ff6a00", "#d92200"], PARTY = ["#ff5c7a", "#ffb13d", "#f7ff5c", "#4dffa1", "#4dc3ff", "#c17bff"];
 const flame = (at, e, big = 1) => mote({ x: at.x + any(e * .05), y: at.y - e * .1, vx: any(e * .16), vy: -e * between(.6, 1.5), life: between(.35, .75), size: e * between(.24, .42) * big, grow: -.7, tall: 1.9, sway: e * .35, a: .62, front: false, add: true, imgs: FLAME, kind: "glow", fadeIn: .1 });
 const ember = (at, e, o) => mote({ ...at, vx: any(e * .7), vy: -e * between(.8, 2.3), life: between(.6, 1.5), size: e * between(.05, .12), grow: -.5, sway: e * .8, drag: .5, img: sprite("ember", oneOf(["#ff9a1f", "#ff6200", "#ffd257"])), add: true, ...o });
@@ -884,12 +930,39 @@ const THEMES = {
     } },
   },
   blood: {
-    come: { lead: 150, ms: 760, to: p => [{ opacity: 1, clipPath: "inset(-.8em -.6em 105% -.6em)", transform: `${p} translateY(-.5em) scale(1, 1.25) translateY(.5em)`, easing: "cubic-bezier(.4, 0, .4, 1)" }, { clipPath: OPEN, offset: .7 }, { opacity: 1, clipPath: OPEN, transform: `${p} translateY(-.5em) scale(1, 1) translateY(.5em)` }] },
-    born: w => burst(w, 7, e => THEMES.blood.drip(w, e, between(.2, .7))),
-    drip: (w, e, wait = 0) => { const at = low(w), tall = e * between(.25, .7); mote({ ...at, age: -wait, life: between(1.1, 1.9), draw: (c, m, k) => { const l = tall * Math.min(1, k * 1.7) ** 2, r = e * .034; c.globalAlpha = k > .7 ? (1 - k) / .3 : 1; c.fillStyle = "#d3001f"; c.beginPath(); c.moveTo(m.x - r * .7, m.y); c.lineTo(m.x - r * .5, m.y + l); c.arc(m.x, m.y + l, r * 1.35, Math.PI, 0, true); c.lineTo(m.x + r * .7, m.y); c.fill(); } }); if (Math.random() < .5) mote({ x: at.x, y: at.y + tall, age: -wait - 1, life: .55, fall: e * 7, size: e * .13, img: sprite("drop", "#d3001f") }); },
-    live: (w, dt) => every(w, 0, .75, dt, e => THEMES.blood.drip(w, e)),
-    go: { ms: 700, to: p => [{ opacity: 1, transform: `${p} translateY(-.5em) scale(1) translateY(.5em)`, filter: CLEAN, easing: "cubic-bezier(.5, 0, .8, .5)" }, { opacity: 1, offset: .5 }, { opacity: 0, transform: `${p} translateY(-.35em) scale(.95, 2) translateY(.5em)`, filter: "brightness(.6) blur(3px)" }],
-      burst: (w, o) => burst(w, 18, e => mote({ ...low(w), age: -(o.delay / 1000 + between(0, .35)), life: between(.5, .8), vy: e * .3, fall: e * 5.5, size: e * between(.1, .2), img: sprite("drop", oneOf(["#d3001f", "#a00018"])) })) },
+    come: { lead: 150, ms: 880, to: p => { const [from, half, to] = pour(false); return [{ opacity: 1, clipPath: from, transform: `${p} scale(1.05)`, filter: "brightness(1.5) blur(0px)", easing: "cubic-bezier(.3, 0, .6, 1)" }, { clipPath: half, offset: .45, easing: "cubic-bezier(.3, 0, .4, 1)" }, { clipPath: to, transform: `${p} scale(1)`, filter: CLEAN, offset: .9 }, { opacity: 1, clipPath: to, transform: p, filter: CLEAN }]; } },
+    born: w => {
+      const e = emOf(w), some = Math.round(Math.min(9, Math.max(2, w.el.offsetWidth / e * 2)) * (soften ? .6 : 1)), taken = [], here = () => w.el.isConnected && !w.el.parentNode.classList.contains("gone");
+      burst(w, 4, () => THEMES.blood.splat(w, e));
+      burst(w, 22, () => { const a = Math.random() * TAU, v = e * between(1, 4.4); mote({ ...spot(w), vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7 - e * .9, fall: e * 8, drag: 1, life: between(.4, .8), size: e * between(.04, .14), img: sprite("dot", oneOf(GORE)), fadeIn: .02 }); });
+      for (let tries = 0; taken.length < some && tries < 60; tries++) {
+        const d = oneOf(feet(w));
+        if (taken.some(x => Math.abs(x - d[0]) * w.el.offsetWidth < e * .17)) continue;
+        taken.push(d[0]);
+        const long = e * between(.16, .62), root = e * between(.045, .075), bulb = e * between(.036, .056), slow = between(1.8, 3.6), start = between(.45, 1.1);
+        let turn = 0;
+        mote({ life: 1e6, age: -start, keep: here, draw: (c, m) => {
+          const at = spot(w, d), t = m.age / slow, lap = Math.floor(t), k = t - lap, less = lap ? .55 : 0, run = m.bye == null ? 0 : (1 - m.bye) * e * .9;
+          const l = long * (less + (1 - less) * (1 - (1 - k) ** 2)) + run, full = bulb * (.75 + .5 * k), neck = Math.max(root * .26, root * .5 * (1 - l / (e * 1.4))), y = at.y - e * .05;
+          if (lap > turn) { turn = lap; THEMES.blood.fall({ x: at.x, y: y + long }, e, bulb * 2.7); }
+          const g = c.createLinearGradient(0, y, 0, y + l + full); g.addColorStop(0, "#e3122f"); g.addColorStop(.6, "#b80420"); g.addColorStop(1, "#8d0016");
+          c.globalAlpha = m.bye ?? Math.min(1, m.age / .15); c.fillStyle = g; c.beginPath(); c.moveTo(at.x - root, y); c.bezierCurveTo(at.x - root * .5, y + l * .18, at.x - neck, y + l * .4, at.x - neck, y + l * .72);
+          c.quadraticCurveTo(at.x - neck, y + l - full * .4, at.x - full, y + l); c.arc(at.x, y + l, full, Math.PI, 0, true); c.quadraticCurveTo(at.x + neck, y + l - full * .4, at.x + neck, y + l * .72); c.bezierCurveTo(at.x + neck, y + l * .4, at.x + root * .5, y + l * .18, at.x + root, y); c.fill();
+          c.globalAlpha *= .6; c.fillStyle = "#ffb3bd"; c.beginPath(); c.ellipse(at.x - full * .35, y + l - full * .1, full * .2, full * .4, .3, 0, TAU); c.fill();
+        } });
+      }
+    },
+    splat: (w, e, o) => {
+      const r = e * between(.16, .4), blobs = Array.from({ length: 15 }, (_, k) => { const a = Math.random() * TAU, far = k < 7 ? between(0, .55) : between(.8, 2); return [Math.cos(a) * far * r, Math.sin(a) * far * r * .8, r * (k < 7 ? between(.35, .7) : between(.05, .17))]; }), runs = [between(-.4, 0), between(.1, .5)].map(x => [x * r, r * between(.9, 2.2)]);
+      mote({ ...around(w, .15), life: between(1.7, 2.6), front: false, draw: (c, m, k) => { const pop = Math.min(1, m.age / .09), sink = Math.min(1, m.age / 1.3); c.globalAlpha = .62 * Math.min(1, (1 - k) / .4); c.fillStyle = "#8d0016"; c.beginPath(); for (const [x, y, q] of blobs) { c.moveTo(m.x + x * pop + q * pop, m.y + y * pop); c.arc(m.x + x * pop, m.y + y * pop, q * pop, 0, TAU); } for (const [x, l] of runs) { const t = r * .07; c.moveTo(m.x + x - t, m.y); c.lineTo(m.x + x - t, m.y + l * sink); c.arc(m.x + x, m.y + l * sink, t, Math.PI, 0, true); c.lineTo(m.x + x + t, m.y); } c.fill("nonzero"); }, ...o });
+    },
+    fall: (at, e, size, wait = 0) => mote({ ...at, age: -wait, life: between(.5, .68), fall: e * 8.5, size, tall: 1.35, img: sprite("drop", "#b80420"), fadeIn: .02, end: m => { for (let k = 0; k < 5; k++) mote({ x: m.x, y: m.y, vx: any(e * 1.3), vy: -e * between(.4, 1.4), fall: e * 7, life: between(.18, .34), size: size * between(.2, .42), img: sprite("dot", "#b80420"), fadeIn: .02 }); } }),
+    live: (w, dt) => every(w, 0, .3, dt, e => { const at = spot(w, oneOf(feet(w))); THEMES.blood.fall(at, e, e * between(.08, .13)); }),
+    go: { ms: 900, to: p => { const [from, half, to] = pour(true); return [{ opacity: 1, clipPath: from, transform: `${p} translateY(0)`, filter: CLEAN, easing: "cubic-bezier(.4, 0, .7, .8)" }, { opacity: 1, clipPath: half, transform: `${p} translateY(.05em) scale(1, 1.06)`, offset: .5, easing: "cubic-bezier(.4, .2, .8, .8)" }, { opacity: 1, offset: .8 }, { opacity: 0, clipPath: to, transform: `${p} translateY(.3em) scale(1, 1.3)`, filter: "brightness(.55) blur(1px)" }]; },
+      burst: (w, o) => {
+        burst(w, 13, e => { const d = oneOf(feet(w)), at = spot(w, d), wait = (o.delay + between(0, .5) * o.duration) / 1000, long = e * between(.4, 1.1), t = e * between(.018, .042); mote({ ...at, age: -wait, life: between(.5, .8), draw: (c, m, k) => { const head = m.y + long * 1.9 * k ** 1.7, tail = m.y - e * .05 + long * 1.7 * Math.max(0, (k - .45) / .55) ** 1.6, g = c.createLinearGradient(0, tail, 0, head + t); g.addColorStop(0, "rgb(184 4 32 / .25)"); g.addColorStop(.5, "#b80420"); g.addColorStop(1, "#8d0016"); c.globalAlpha = Math.min(1, (1 - k) / .25); c.fillStyle = g; c.beginPath(); c.moveTo(m.x - t * .6, tail); c.lineTo(m.x - t * .75, head - t); c.arc(m.x, head, t * 1.5, Math.PI, 0, true); c.lineTo(m.x + t * .6, tail); c.fill(); } }); });
+        burst(w, 14, e => THEMES.blood.fall(spot(w, oneOf(feet(w))), e, e * between(.08, .17), (o.delay + between(.1, .6) * o.duration) / 1000));
+      } },
   },
   love: {
     come: { lead: 130, ms: 820, to: p => [.1, 1.28, .9, 1.13, .97, 1].map((s, n) => ({ opacity: n ? 1 : 0, transform: `${p} scale(${s})`, offset: [0, .22, .4, .56, .76, 1][n], easing: "ease-in-out" })) },
@@ -912,7 +985,7 @@ const THEMES = {
     come: { lead: 170, ms: 820, to: p => [{ opacity: 0, transform: `${p} scale(1.2)`, filter: "brightness(3.2) blur(12px)", easing: "cubic-bezier(.2, .7, .2, 1)" }, { opacity: 1, offset: .3 }, { filter: "brightness(2) blur(0px)", transform: `${p} scale(.98)`, offset: .55 }, { opacity: 1, transform: p, filter: CLEAN }] },
     born: w => burst(w, 18, e => { const to = spot(w), a = Math.random() * TAU, far = e * between(.8, 1.7), life = between(.35, .6); mote({ x: to.x + Math.cos(a) * far, y: to.y + Math.sin(a) * far, vx: -Math.cos(a) * far / life, vy: -Math.sin(a) * far / life, life, size: e * between(.12, .28), spin: any(5), rot: any(3), img: sprite("shard", oneOf(["#b8ecff", "#7fd0ff", "#e6f8ff"])) }); }),
     live: (w, dt) => { every(w, 0, 1.6, dt, e => twinkle(spot(w), e, "#cfefff")); every(w, 1, 1.5, dt, e => { const at = around(w, .4); mote({ ...at, vy: e * between(.18, .4), sway: e * .5, life: between(1.4, 2.4), size: e * between(.09, .2), spin: any(1), rot: any(3), a: .9, img: sprite("flake", "#e6f7ff"), front: Math.random() < .5, fadeIn: .25 }); }); every(w, 2, .5, dt, e => puff(low(w), e, "#bfe9ff", { vy: e * .15, a: .22 })); },
-    go: { ms: 760, run: (w, go, o) => { shards(w, go, o, 8); burst(w, 24, e => mote({ ...spot(w), age: -o.delay / 1000, vx: any(e * 3), vy: any(e * 2) - e, fall: e * 7, life: between(.4, .85), size: e * between(.1, .24), spin: any(9), rot: any(3), img: sprite("shard", oneOf(["#b8ecff", "#7fd0ff", "#e6f8ff"])) })); burst(w, 6, e => twinkle(spot(w), e, "#cfefff", { age: -o.delay / 1000 })); } },
+    go: { ms: 860, run: (w, go, o) => { shards(w, go, o, { n: 15, frost: true }); burst(w, 8, e => mote({ ...spot(w), age: -(o.delay + o.duration * .22) / 1000, vx: any(e * 1.4), vy: -e * between(.1, .8), fall: e * .8, drag: .8, sway: e * .6, life: between(.8, 1.4), size: e * between(.1, .22), spin: any(2), rot: any(3), img: sprite("flake", "#e6f7ff") })); } },
   },
   gold: {
     come: { lead: 140, ms: 900, to: p => [{ opacity: 0, transform: `${p} perspective(6em) rotateY(-200deg) scale(.6)`, filter: "brightness(2.2)", easing: "cubic-bezier(.2, .7, .3, 1)" }, { opacity: 1, offset: .15 }, { filter: "brightness(2)", offset: .6 }, { opacity: 1, transform: `${p} perspective(6em) rotateY(0deg) scale(1)`, filter: "brightness(1)" }] },
@@ -1049,7 +1122,7 @@ function motes() {
   for (const m of MOTES) {
     m.age += dt;
     if (m.keep && !m.keep()) { m.bye = (m.bye ?? 1) - dt * 3; if (m.bye <= 0) continue; }
-    if (m.age >= m.life) continue;
+    if (m.age >= m.life) { m.end?.(m); continue; }
     MOTES[left++] = m;
     if (m.age < 0) continue;
     const slowed = Math.exp(-m.drag * dt);
