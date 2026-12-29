@@ -109,7 +109,7 @@ body:not(.in) #glass i { opacity: .004; }
 #lyric .festive span { transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(.55); transition: opacity .12s, transform .5s cubic-bezier(.2, 1.5, .35, 1), filter .16s; }
 #lyric .festive span.soon:not(.on) { opacity: .14; transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(.6); }
 #lyric .festive span.on { transform: translateY(var(--y)) rotate(var(--r)) scale(var(--big)); }
-#lyric .festive span.tint { color: var(--a); }
+#lyric span.tint { color: var(--pop, oklch(82% .15 85)); }
 /* A slow, sad song: straight lines, each word fades in without a move of its own. */
 #lyric .calm span { transform: translateY(.14em); filter: blur(3px); transition: opacity .75s ease-out, transform 1s cubic-bezier(.16, 1, .3, 1), filter .75s ease-out; }
 #lyric .calm span.soon:not(.on) { opacity: .1; transform: translateY(.14em); filter: blur(3px); }
@@ -288,7 +288,7 @@ function seek(ms) {
 const bytes = new TextEncoder();
 /* [{word, at}] of line i. Timed words keep their time. Only the line timed: they share its time by their length, so they
    may lead or trail the voice inside the line, never across lines. */
-const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u, cutters = {};
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u, HANGUL = /\p{Script=Hangul}/u, cutters = {};
 function pieces(chunk) {
   if (!CJK.test(chunk) || typeof Intl.Segmenter !== "function") return [chunk];
   const lang = tongue === "ja" || KANA.test(chunk) ? "ja" : "zh", cut = cutters[lang] ??= new Intl.Segmenter(lang, { granularity: "word" }), out = [];
@@ -309,6 +309,68 @@ function tongueOf() {
 function romans() {
   if (!on.roman || !tongue) return;
   import("./roman.js" + location.search).then(async m => { await m.ready(tongue); reader = m; line = -2; }).catch(e => console.error(e));
+}
+const wordSet = t => new Set(t.trim().split(/\s+/));
+const PLAIN = wordSet(`
+a an the and or but nor so if then than as at by for from in into of off on onto out over to up down with without within about above across after again against along around away back before behind below beneath beside between beyond through till until toward towards under upon
+i im i'm i'd i'll i've me my mine myself you you're you'd you'll you've your yours yourself u ur ya y'all he he's him his she she's her hers it it's its we we're we'll we've us our ours they they're them their theirs this that that's these those there there's here here's who who's whom whose what what's which when where why how
+am is isn't are aren't ain't was wasn't were weren't be been being do don't does doesn't did didn't done doing have haven't has hasn't had having will won't would wouldn't can can't cannot could couldn't shall should shouldn't may might must gonna wanna gotta gimme lemme cause 'cause cuz 'til
+not no yes just only too also very really much many more most some any every each all both few lot lots such same other another else even still yet ever never now one ones like
+oh ooh oooh ohh ah aah ahh uh huh hm hmm mm mmm eh ey ay ayy aye yo yeah yea yep hey whoa woah wow la na da doo ba bam ooo ha haha skrt brr
+el la los las un una unos unas y o pero si que qué de del al en con sin por para como cuando donde yo tú tu mi te me se nos lo le les su sus es está están estoy eres soy son ser fue era ha he hay ya no más muy este esta esto ese esa eso todo toda
+le les une et ou mais donc que qui quoi dont où du des au aux dans sur sous avec sans pour par comme quand je j'ai tu il elle on nous vous ils elles mon ma mes ton ta tes son sa ses notre votre leur ce cet cette ces c'est est es suis sont était être ai as a ont avoir ne pas plus moi toi lui y si tout toute tous
+der die das den dem ein eine einen einem einer und oder aber wenn dass weil ich du er sie es wir ihr mich dich mir dir uns euch mein meine dein deine sein seine ist bin bist sind war waren hat hab habe haben wird nicht kein keine nur noch schon auch so wie was wer wo hier da mit ohne von vom zu zum zur im am auf aus bei nach für über unter
+o os as um uma uns umas e ou mas que do dos das no nos na nas ao em com sem por pra para eu você ele ela meu minha seu sua é são foi não sim já mais muito
+il lo gli uno di del della dei da dal nel nella sul sulla con senza per tra fra come quando io lui lei noi voi mio mia tuo tua suo sua è sono sei era non più anche ma se che chi cosa
+i a w we z ze na do od po za o u bez dla przez przy pod nad jak że żeby bo ale lub albo czy gdy kiedy gdzie co kto nie tak to ten ta te tego tej tym tam tu już jeszcze tylko też ja ty on ona ono my wy oni mnie mi mną ciebie cię ci tobą go mu jej ją nas nam was wam ich im się siebie mój moja moje twój twoja twoje jest są jestem jesteś był była było być będzie będę mam masz ma
+私 私は 僕 僕は 俺 俺は 君 君は 君の 君が 君を 君に 僕の 僕ら 私の あなた 貴方 彼 彼女 誰 誰か 誰も 何 何も 何か 何が 何を 今 今日 今日も 今日は 此処 其処 一つ 一 二 三 的 事 物 者 時 時に 中 中で 方 様 等 達 為 上 下 前 後 間 オレ ボク キミ ワタシ アタシ コト モノ ダメ
+我 你 您 他 她 它 我们 你们 他们 我們 你們 他們 的 地 得 了 着 过 過 是 不是 在 有 没 没有 沒有 不 也 都 就 才 还 還 又 再 很 太 最 和 与 跟 把 被 让 讓 给 給 对 對 从 從 到 向 这 這 那 哪 这个 這個 那个 那個 什么 什麼 怎么 怎麼 谁 誰 一个 一個 会 會 能 可以 要 想 说 說 去 来 來 吗 嗎 呢 吧 啊 啦 哦 嘿
+나 나는 난 내 내가 나를 날 너 너는 넌 네 네가 니가 너를 널 우리 그 그의 이 저 것 거 게 걸 건 수 더 또 다 안 못 왜 뭐 어떤 그리고 하지만 그래 그냥 지금 오늘 이제 있어 없어 있는 없는 하는 해 한 할
+`);
+const FAINT = wordSet(`get gets got getting go goes going goin' went gone come comes coming comin' came take takes took taken make makes made making say says said saying tell told know knows knew known think thought want wants wanted need needs needed let lets let's look looks lookin' looking see seen saw put keep keeps kept give gives gave feel feels feeling try tried trying thing things something nothing anything everything someone somebody anyone anybody everyone everybody nobody way ways time times day days today bit kind part place side left right long little big good better best bad new old real sure maybe ok okay well man girl boy guy people turn turned start started stop stopped call called talk talking work working mean means play use used find found hold stay leave run move show hear heard
+quiero quieres puedo puede hacer voy vas va veux peux fait faire vais dire will kann muss machen sagen quero posso fazer vou chcę chcesz mogę możesz wiem wiesz robić mówić`);
+const VIVID = `lov amor amour liebe miłoś kocha heart coraz|cœur herz serc soul alma âme seele dusz dream sueñ rêv traum träum marzen kiss bes|bais kuss pocału
+fire feuer fuego ogień ogni flam burn quem brenn płoni płom blaz ash|ashes smoke spark light luz lumi licht świat|światł shin glow gold silver diamond star stars stell estrell étoile stern gwiazd moon luna lune mond księżyc sun|sunshine|sunlight|sunrise|sunset słońc soleil sonne sky|skies heaven cielo ciel himmel nieb night noch|noche|noches nuit nacht noc|nocy|nocą midnight dark shadow sombra ombre schatten cień cieni
+rain lluvi pluie regen deszcz storm thunder lightning burz snow ice|icy cold frozen froze winter summer ocean sea|seas mar|mare mer|meer morz wave river flower flor fleur blum kwiat rose|roses paradis angel anioł devil diabl demon ghost monster god|gods hell inferno piekł magic miracle
+blood sangr sang|blut krew krwi bone|bones scar|scars wound knife bullet gun|guns war|wars fight battl weapon poison venom kill die|dies|died|dying|dead|death muert|morir|muero mort|mourir tod|sterb śmier|umier life|live|lives|alive vida vie|vivre leben życi
+cry|cries|cried|crying tear|tears lágrim larm|larmes tränen łz|łzy|łez|płacz pain dolor|douleur schmerz ból|bólu hurt|hurts broken|broke|breaking|break lonel|alone sol|solo|soledad allein samot sorry lie|lies|liar|lying mentir lüge kłam hate hatred fear afraid|scared|scream crazy|insane|mad|madness loc|loco|loca fou|folle verrückt szal|szalon wild|wicked sweet|sugar|honey beaut|pretty|gorgeous hermos piękn schön
+danc bail|baila|bailar dans tanz tańcz sing|sings|singing|song|music música|musique|musik muzyk|śpiew rhythm|beat party fly|flying|flies volar fall|falling|fallen|fell lost|forever|eternal|always siempre|toujours immer|ewig zawsze|wieczn freedom|free libert|frei|woln power|strong|strength|king|queen|crown|throne money|cash|rich|fame|glory world mundo|monde welt home|road|highway baby|darling|lover|promise|secret|memor|remember|forget wspomn|pamięt hope|wish|pray|believe trust touch|skin|lips|eyes|body|hands arms smile|laugh|joy|happy sad|sorrow|grief
+사랑 마음 심장 꿈 눈물 밤 별 하늘 달 빛 어둠 불 불꽃 꽃 바람 바다 비 눈 노래 춤 영원 죽 피 아픔 아파 슬픔 슬픈 행복 자유 세상 세계 그대 안녕 미소 입술 거짓 미치 천사 악마 운명 기억 추억 이별`.trim().split(/[\s|]+/);
+const SHORT = new Set(VIVID.filter(v => v.length < 4 && !HANGUL.test(v))), STEMS = VIVID.filter(v => v.length >= 4 || HANGUL.test(v));
+const GLOW = /[愛爱恋戀心夢梦涙泪淚夜星空光闇暗死命血火炎焔燃花風风月海雨雪雷虹歌踊舞叫笑泣哭痛傷伤狂毒嘘謊谎罪罰罚神魔鬼悪恶願愿望絶绝永遠远恐怖強强勝胜戦战壊坏破砕碎消輝辉閃闪煌祈孤寂寒熱热甜苦幸福美翼飛飞嵐闘斗撃击殺杀刃剣剑魂霊灵幻影鏡镜奇跡蹟迹宇宙革幕鐘音钟吻抱唇瞳眼淋酔醉甘裏罠蝶桜樱姫王]/u;
+let facts = { seen: new Map(), title: new Set(), lines: 1 };
+const plain = w => w.normalize("NFC").toLowerCase().replaceAll("’", "'").replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}]+$/gu, "");
+const root = w => { const k = plain(w); return CJK.test(k) ? k.replace(/(?<=[\p{Script=Han}\p{Script=Katakana}ー])\p{Script=Hiragana}+$/u, "") : k.replace(/'s$|s$/, ""); };
+function study() {
+  const seen = new Map(), sung = lines.filter(l => /\p{L}/u.test(l[1]));
+  for (const l of sung) for (const k of new Set((l[1].match(/\S+/g) || []).flatMap(pieces).map(root))) seen.set(k, (seen.get(k) || 0) + 1);
+  const title = (S.title || "").replace(/[(\[（【].*$| - .*$|\b(?:feat|ft)\b.*$/i, "");
+  facts = { seen, title: new Set((title.match(/\S+/g) || []).flatMap(pieces).map(root).filter(Boolean)), lines: sung.length || 1 };
+}
+function worth(w, n, all, usual) {
+  const k = plain(w.word), r = root(w.word), cjk = CJK.test(k);
+  if (!k || !/\p{L}/u.test(k) || PLAIN.has(k) || PLAIN.has(r) || /^(.{1,2})\1+$/u.test(k)) return 0;
+  if (cjk ? !/[\p{Script=Han}\p{Script=Katakana}]/u.test(k) : k.length < 3 && !SHORT.has(k) && !HANGUL.test(k)) return 0;
+  const times = facts.seen.get(r) || 1, titled = facts.title.has(r);
+  let v = FAINT.has(k) ? .2 : 1;
+  if (cjk ? GLOW.test(k) : SHORT.has(k) || STEMS.some(s => k.startsWith(s))) v += 1.5;
+  if (titled) v += FAINT.has(k) ? 1.2 : 1.8;
+  if (times > 1 && (titled || times / facts.lines < .35)) v += Math.min(.9, .3 * (times - 1));
+  if (usual && (w.span || 0) > usual * 1.7) v += .6;
+  if (cjk) v += (r.match(/[\p{Script=Han}\p{Script=Katakana}]/gu)?.length ?? 0) > 1 ? .4 : 0;
+  else v += Math.min(.4, Math.max(0, k.length - 4) * .1) + (n === all.length - 1 ? .25 : 0);
+  return v;
+}
+function picks(all, timed) {
+  const spans = timed ? all.map((w, n) => w.span = (all[n + 1]?.at ?? w.at) - w.at).filter(Boolean).sort((a, b) => a - b) : [];
+  const usual = spans.length > 2 ? spans[spans.length >> 1] : 0, most = all.length < 7 ? 1 : all.length < 12 ? 2 : 3, out = [];
+  const ranked = all.map((w, n) => ({ w, n, v: worth(w, n, all, usual) })).sort((a, b) => b.v - a.v || b.n - a.n);
+  for (const c of ranked) {
+    if (out.length >= most || c.v < (out.length ? 2.2 : 1.2)) break;
+    if (out.some(o => Math.abs(o.n - c.n) < 2 || root(o.w.word) === root(c.w.word))) continue;
+    out.push(c);
+  }
+  return new Set(out.map(c => c.w));
 }
 function heft(word) {
   let n = 0;
@@ -405,16 +467,16 @@ function showLine(i) {
   sung = words.flatMap(w => [w, ...w.rest ?? []]);
   $("lyric").append(box);
   // A shallow arch: the further from the middle, the more tilted and the lower.
-  const mid = box.clientWidth / 2;
+  const mid = box.clientWidth / 2, bright = picks(words, lines[i][2].length > 2);
   for (const w of words) {
     const x = (w.el.offsetLeft + w.el.offsetWidth / 2 - mid) / mid;
     w.el.style.setProperty("--r", (x * 6).toFixed(2) + "deg");
     w.el.style.setProperty("--y", (x * x * 3).toFixed(2) + "vh");
+    w.el.classList.toggle("tint", bright.has(w));
     if (mood !== "festive") continue;
     const any = most => (Math.random() * 2 - 1) * most, side = words.indexOf(w) % 2 ? 1 : -1; // one leans left, the next right
     const lots = { r: side * (1.5 + Math.random() * 4) + "deg", y: any(1) + "vh", dx: any(1.1) + "em", dy: any(.9) + "em", spin: any(32) + "deg", big: .95 + Math.random() * .14 };
     for (const k in lots) w.el.style.setProperty("--" + k, lots[k]);
-    w.el.classList.toggle("tint", Math.random() < .18);
   }
 }
 let idle = false; // the wallpaper while windows hide it: nothing moves
@@ -886,10 +948,12 @@ function shiftClip(ms) {
 /* Two colours of the cover, light enough to read by. */
 function colors(c) {
   const st = document.documentElement.style;
-  if (!c) { for (const k of ["--a", "--b", "--deep"]) st.removeProperty(k); return; }
+  if (!c) { for (const k of ["--a", "--b", "--deep", "--pop"]) st.removeProperty(k); return; }
   const rgb = x => `rgb(${x.map(v => Math.round(v * 255)).join(" ")})`;
   st.setProperty("--a", `oklch(from ${rgb(c[0])} 85% min(max(c, .02), .13) h)`);
   st.setProperty("--b", `oklch(from ${rgb(c[1])} 88% min(max(c, .02), .14) h)`);
+  const punch = x => Math.max(...x) - Math.min(...x), loud = [...c].sort((a, b) => punch(b) - punch(a))[0];
+  if (punch(loud) < .07) st.removeProperty("--pop"); else st.setProperty("--pop", `oklch(from ${rgb(loud)} 81% clamp(.13, c * 1.25, .19) h)`);
   st.setProperty("--deep", `oklch(from ${rgb(c[0])} 50% min(c, .06) h)`);
 }
 
@@ -979,7 +1043,7 @@ function hear(m) {
   if (m.history) songs = m.history;
   if ("queue" in m && m.key === key) { queue = m.queue; $("like").hidden = !m.like; }
   if ("playlist" in m && m.key === key) { from = m.playlist; playlist(); }
-  if (m.lyrics && m.key === key) { lines = m.lyrics.map(l => [l[0], l[1], l[2] || []]); tongue = tongueOf(); romans(); starts = lines.map((_, i) => comes(i)); line = -2; }
+  if (m.lyrics && m.key === key) { lines = m.lyrics.map(l => [l[0], l[1], l[2] || []]); tongue = tongueOf(); study(); romans(); starts = lines.map((_, i) => comes(i)); line = -2; }
   if ("mood" in m && m.key === key) mood = m.mood; // from the next line on
   if (m.clips && m.key === key) { clips = m.clips; which = 0; startClip(); }
   if (m.setup || m.state || m.cover) { track(); buttons(); }
