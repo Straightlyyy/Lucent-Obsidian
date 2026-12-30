@@ -369,7 +369,8 @@ function pieces(chunk) {
   for (const s of cut.segment(chunk)) {
     const ending = lang === "ja" && /^(?:\p{Script=Hiragana}$|[んっゃゅょぁぃぅぇぉンッャュョァィゥェォー])/u.test(s.segment) && CJK.test(out.at(-1) ?? "");
     const tail = lang === "ja" && /^(?:\p{Script=Hiragana}+$|\p{Script=Han})/u.test(s.segment) && /^\p{Script=Han}$/u.test(out.at(-1) ?? "");
-    if ((!s.isWordLike || ending || tail) && out.length) out[out.length - 1] += s.segment;
+    const stammer = /^[テトッー]+(?:リス)?$/u.test(s.segment) && /^[テトッー]+$/u.test(out.at(-1) ?? "");
+    if ((!s.isWordLike || ending || tail || stammer) && out.length) out[out.length - 1] += s.segment;
     else out.push(s.segment);
   }
   return out.length ? out : [chunk];
@@ -436,8 +437,11 @@ function tally(text) {
   for (const w of text.match(/\S+/g) || []) { const k = plain(w); for (const l of LATIN) if (PLAIN[l].has(k)) n[l] = (n[l] || 0) + 1; }
   return n;
 }
+const TETO = /^(?:[テトッー]*テト|テ{3,}|테+토|(?:te)+to(?:(?:te)*to)*(?:ris)?$)/u, STUTTER = /^(\p{L}{1,3})[-–](?:\1[-–])*(?=\1)/u;
 function hueOf(k, spoken) {
+  if (TETO.test(k)) return "teto";
   if (!k || /^(.)\1+$/u.test(k)) return "";
+  k = k.replace(STUTTER, "");
   if (HANGUL.test(k)) return PLAIN.ko.has(k) ? "" : look(k, "ko");
   if (/\p{Script=Cyrillic}/u.test(k)) return PLAIN.ru.has(k) ? "" : look(k, "ru");
   if (CJK.test(k)) {
