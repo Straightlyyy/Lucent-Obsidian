@@ -1,3 +1,49 @@
+# Lucent Obsidian, modded
+
+An unofficial mod of [Lucent Obsidian](https://github.com/Ayoub-Yone/Lucent-Obsidian) by Ayoub-Yone, the glass bar that replaces the Windows taskbar. It is based on version 3.0.36 and adds a Dynamic Island, livelier lyrics and a few taskbar fixes.
+
+![Lyrics that burn, bleed, freeze and shatter](docs/mod-effects.gif)
+
+### [Download the mod](https://github.com/Straightlyyy/Lucent-Obsidian/releases/latest)
+
+1. Install the normal [Lucent Obsidian](https://github.com/Ayoub-Yone/Lucent-Obsidian/releases/latest) and open it once.
+2. Download `Lucent-mod.zip` from the link above and extract the whole folder.
+3. Double-click `Install.bat`. Lucent closes, the mod goes in, and Lucent starts again. Your widgets and settings stay.
+
+The mod is not signed, so Windows may warn about an unknown publisher: click **More info**, then **Run anyway**. To go back, double-click `Restore original.bat`. Installing an official Lucent update removes the mod.
+
+## What the mod adds
+
+**Lyrics in Stage**
+
+- More than 6,000 words in 10 languages light up in the theme or colour of what they say: fire burns, ice freezes, blood drips, dreams get stars and an orbiting planet.
+- Every theme has its own entrance, live effect and exit.
+- 17 ways for words to appear and 15 ways to leave, or a different one on every line. Pick them in Stage with the **Aa** button.
+- Japanese, Chinese and Korean lyrics come in word by word, with a button that shows them romanized.
+- Held notes stretch the word while it is sung.
+- A 64-band equalizer plays when nobody is singing.
+- Your own `.lrc`, `.ttml`, `.srt` or `.vtt` files in `%APPDATA%\lucent-obsidian\lyrics` are used first.
+
+**Bar and taskbar**
+
+- A Dynamic Island style for the notch, with beat bars in the colours of the cover, and an option to keep it on top.
+- Dots under an app's icon show how many of its windows are open.
+- A full-screen app hides the bar only on its own monitor.
+- With the taskbar hidden, maximized windows stop above the dock.
+
+## Good to know about the mod
+
+- With lyrics on, it also asks QQ Music and the AMLL TTML database, on top of the services the original uses.
+- The equalizer reads the sound your PC is playing to draw the bars. Nothing is recorded or sent.
+- Automatic update checks are off by default.
+- Please report problems with the mod here, not to the original project.
+
+All credit for Lucent goes to [Ayoub-Yone](https://github.com/Ayoub-Yone). If you like it, support the original with the Ko-fi link below. The code is MIT licensed, like the original.
+
+---
+
+The original README follows.
+
 # Lucent Obsidian
 
 A glass bar that replaces the Windows 10 and 11 taskbar (x64). It is the next version of [Lucent](https://github.com/Ayoub-Yone/Lucent), rewritten as one native Rust program: no WebView, no browser engine in the bar (only the full-screen music player opens one, for the video, and closes it with it).
