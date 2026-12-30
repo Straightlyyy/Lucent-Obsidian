@@ -437,7 +437,7 @@ function tally(text) {
   for (const w of text.match(/\S+/g) || []) { const k = plain(w); for (const l of LATIN) if (PLAIN[l].has(k)) n[l] = (n[l] || 0) + 1; }
   return n;
 }
-const TETO = /^(?:[テトッー]*テト|テ{3,}|테+토|(?:te)+to(?:(?:te)*to)*(?:ris)?$)/u, STUTTER = /^(\p{L}{1,3})[-–](?:\1[-–])*(?=\1)/u;
+const TETO = /^(?:[テトッー]*テト|テ{3,}|테+토|(?:te)+to(?:(?:te)*to)*(?:risu?)?$)/u, STUTTER = /^(\p{L}{1,3})[-–](?:\1[-–])*(?=\1)/u;
 function hueOf(k, spoken) {
   if (TETO.test(k)) return "teto";
   if (!k || /^(.)\1+$/u.test(k)) return "";
