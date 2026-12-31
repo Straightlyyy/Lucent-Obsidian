@@ -1,4 +1,5 @@
 # Lucent Obsidian, modded
+`Would be nice if you clicked the star if you enjoy it ❤️`
 
 An unofficial mod by [Straightly](https://github.com/Straightlyyy) of [Lucent Obsidian](https://github.com/Ayoub-Yone/Lucent-Obsidian) by Ayoub-Yone, the glass bar that replaces the Windows taskbar. It is based on version 3.0.36 and adds a Dynamic Island, livelier lyrics and a few taskbar fixes.
 
