@@ -25,6 +25,7 @@ From mod 2 on, the mod tells you when a new version is out and installs it for y
 - Every theme has its own entrance, live effect and exit.
 - 13 more ways for words to appear and 14 more ways to leave, or a different one on every line. Pick them in Stage with the **Aa** button.
 - Japanese, Chinese and Korean lyrics come in word by word, with a button that shows them romanized.
+- Held notes grow: "oh" becomes "ohhhhh" letter by letter, and the word swells for as long as it is sung.
 - A 64-band equalizer plays when nobody is singing, and for songs without lyrics.
 - Your own `.lrc`, `.ttml`, `.srt` or `.vtt` files in `%APPDATA%\lucent-obsidian\lyrics` are used first.
 
