@@ -23,18 +23,18 @@ From mod 2 on, the mod tells you when a new version is out and installs it for y
 - 20 word themes, including ocean, money, ghosts, poison, thoughts, glitch and fast cars, plus Miku, Teto, Rin, Len, Luka, Kaito, Gumi, Neru and Meiko.
 - Your own word list: open the **Themed words** tab in Stage and press **Edit my words**.
 - Every theme has its own entrance, live effect and exit.
-- 17 ways for words to appear and 15 ways to leave, or a different one on every line. Pick them in Stage with the **Aa** button.
+- 13 more ways for words to appear and 14 more ways to leave, or a different one on every line. Pick them in Stage with the **Aa** button.
 - Japanese, Chinese and Korean lyrics come in word by word, with a button that shows them romanized.
-- Held notes stretch the word while it is sung.
 - A 64-band equalizer plays when nobody is singing, and for songs without lyrics.
 - Your own `.lrc`, `.ttml`, `.srt` or `.vtt` files in `%APPDATA%\lucent-obsidian\lyrics` are used first.
 
 **Bar and taskbar**
 
-- A Dynamic Island style for the notch, with beat bars in the colours of the cover, and an option to keep it on top.
-- Dots under an app's icon show how many of its windows are open.
-- A full-screen app hides the bar only on its own monitor.
-- With the taskbar hidden, maximized windows stop above the dock.
+- A Dynamic Island style for the notch: a floating pill with its own size and gap.
+- The notch's music bars move to the beat, in the colours of the cover.
+- The notch can also stay over full-screen videos and apps, not just games.
+- One dot for each open window under an app's icon, up to three. A longer last dot means there are more.
+- With the bar at the bottom and its space reserved, hiding the Windows taskbar no longer switches on its auto-hide setting.
 
 ## Good to know about the mod
 
