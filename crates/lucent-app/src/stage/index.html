@@ -1441,6 +1441,7 @@ function paint(w, hue) {
   if (THEMES[theme] && pref("fx", "full") === "full" && !slow.matches) { w.fx = theme; w.el.classList.add("fx"); }
   if (hue[0] === "#") w.el.style.setProperty("--own", hue);
 }
+[() => shine(0), () => shine(1), galaxy].forEach((make, n) => setTimeout(make, 2500 + n * 400));
 fetch("./hues.txt" + location.search).then(r => r.text()).then(t => { school(t); if (line >= 0) line = -2; }).catch(e => console.error(e));
 function showLine(i) {
   const again = line === -2, old = verse, shown = preview; preview = "";
