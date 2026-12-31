@@ -125,6 +125,7 @@ body:not(.in) #glass i { opacity: .004; }
 @keyframes pour { to { background-position: 0 -200%; } }
 @keyframes breathe { from { --heat: .55; } to { --heat: 1; } }
 @keyframes flicker { 0% { --heat: .7; } 18% { --heat: 1.1; } 31% { --heat: .6; } 52% { --heat: 1.15; } 70% { --heat: .8; } 100% { --heat: 1; } }
+@keyframes haunt { 0%, 100% { --heat: .5; opacity: 1; } 34% { --heat: 1.1; opacity: .8; } 40% { opacity: .5; } 46% { opacity: .95; } 72% { --heat: .7; opacity: .66; } }
 @keyframes bop { 0%, 100% { --heat: .5; rotate: -2.4deg; } 25% { --heat: 1.2; } 50% { rotate: 2.4deg; } 75% { --heat: 1.1; } }
 @keyframes sway { from { --heat: .55; rotate: -1.6deg; } to { --heat: 1; rotate: 1.6deg; } }
 @keyframes crackle { 0% { --heat: .7; rotate: 0deg; } 18% { --heat: 1.2; rotate: .7deg; } 31% { --heat: .6; rotate: -.6deg; } 52% { --heat: 1.15; rotate: .4deg; } 70% { --heat: .8; rotate: -.8deg; } 100% { --heat: 1; rotate: 0deg; } }
@@ -139,7 +140,20 @@ body:not(.in) #glass i { opacity: .004; }
 #lyric .night { --mid: #8f86ff; --halo: #5a4dff; --run: #8f86ff, #c4a8ff 35%, #5b63f0 70%, #8f86ff; --go: along 7s; }
 #lyric .dream { --mid: #b79bff; --halo: #7d4dff; --way: 115deg; --run: #9a7bff, #e58bff 22%, #ffd0f7 36%, #7fc4ff 58%, #6a78ff 78%, #9a7bff; --go: along 6s; }
 #lyric .nature { --mid: #5fe08a; --halo: #2fd07a; --run: #5fe08a, #c9f77a 35%, #2fc276 70%, #5fe08a; --go: along 6s; }
-#lyric .toxic { --mid: #9dff3c; --halo: #6dff1f; --way: 160deg; --run: #9dff3c, #36f59a 35%, #b04dff 70%, #9dff3c; --go: along 3.6s; --pulse: flicker 1.9s; }
+#lyric .toxic { --mid: #a6ff2b; --halo: #6fe000; --way: 180deg; --tile: 100% 170%; --run: #f0ffbe, #c9ff4d 16%, #86ea00 42%, #3aa800 70%, #1a6b06; --go: lick 4.6s; }
+#lyric .ghost { --mid: #dfe7ff; --halo: #8fa3ff; --way: 170deg; --tile: 100% 180%; --run: #ffffff, #cdd8ff 30%, #8f9cc9 62%, #e3e9ff; --go: lick 6s; }
+#lyric .error { --mid: #dffcff; --halo: #00d9ff; --run: #00f0ff, #ffffff 24%, #ff2fa0 50%, #ffffff 74%, #00f0ff; --go: along 1.7s; }
+#lyric .money { --mid: #3fe08f; --halo: #1fd67a; --run: #22b56c, #9dffc8 24%, #3fe08f 42%, #fbffdc 51%, #ffe27a 58%, #22b56c 82%, #22b56c; --go: along 2.8s; }
+#lyric .ocean { --mid: #45c8ff; --halo: #1487ff; --way: 176deg; --tile: 100% 165%; --run: #e2fcff, #6fe0ff 22%, #2aa8f2 48%, #0d62cf 78%, #0a4aa8; --go: lick 5.2s; --pulse: sway 3.2s; }
+#lyric .speed { --mid: #ff6a3a; --halo: #ff3b1f; --way: 105deg; --run: #ff5a2a, #ffffff 12%, #ff8a3c 24%, #e02424 48%, #ff5a2a 66%, #ffd9b0 76%, #ff5a2a; --go: along .85s; }
+#lyric .mind { --mid: #ffd2c0; --halo: #cda3ff; --run: #fff3e4, #ffb8a6 26%, #d9b8ff 50%, #9fb4ff 74%, #fff3e4; --go: along 5s; --pulse: breathe 3s; }
+#lyric .rin { --mid: #ffb31a; --halo: #ff9a00; --run: #ffb31a, #fff0a8 30%, #ff8a00 60%, #ffb31a; --go: along 3s; --pulse: beat 1s; }
+#lyric .len { --mid: #ffe24a; --halo: #ffc800; --run: #ffe24a, #fffbd0 30%, #f0b400 62%, #ffe24a; --go: along 3s; --pulse: beat 1s; }
+#lyric .luka { --mid: #ff9ec4; --halo: #ff6fa8; --run: #ff9ec4, #ffe6f1 30%, #e8639b 62%, #ff9ec4; --go: along 3.6s; --pulse: beat 1.3s; }
+#lyric .kaito { --mid: #5f97ff; --halo: #2f66ff; --run: #5f97ff, #cfe2ff 30%, #2a55e0 62%, #5f97ff; --go: along 3.6s; --pulse: beat 1.3s; }
+#lyric .gumi { --mid: #7be04a; --halo: #4cc21f; --run: #7be04a, #eaff9a 28%, #ffb05a 48%, #2fae3a 70%, #7be04a; --go: along 3s; --pulse: beat 1.1s; }
+#lyric .neru { --mid: #ffd21f; --halo: #ffb700; --run: #ffd21f, #fff6b8 28%, #c98a00 60%, #ffd21f; --go: along 2.4s; --pulse: beat .9s; }
+#lyric .meiko { --mid: #f0544c; --halo: #e2281f; --run: #f0544c, #ffc2b4 28%, #a3201a 62%, #f0544c; --go: along 3s; --pulse: beat 1.1s; }
 #lyric .storm { --mid: #d9f0ff; --halo: #4aa0ff; --run: #7ab8ff, #ffffff 20%, #f6ff5c 40%, #7ab8ff 70%, #7ab8ff; --go: along 1.3s; --pulse: flicker .7s; }
 #lyric .party { --mid: #ff8af0; --halo: #ff5ce1; --run: #ff5c7a, #ffb13d, #f7ff5c, #4dffa1, #4dc3ff, #c17bff, #ff5c7a; --go: along 3s; --pulse: beat .9s; }
 #lyric .miku { --mid: #39c5bb; --halo: #1fe0d2; --run: #39c5bb, #a5fff4 30%, #39c5bb 55%, #1497a5 78%, #39c5bb; --go: along 3.4s; --pulse: beat 1.1s; }
@@ -149,7 +163,10 @@ body:not(.in) #glass i { opacity: .004; }
 #lyric .black { --mid: #16161a; --halo: #ffffff; --run: #0a0a0c, #45454f 40%, #0a0a0c 75%, #0a0a0c; --go: along 5s; }
 #lyric .party.fx { --pulse: bop .9s; }
 #lyric .storm.fx { --pulse: crackle .7s; }
-#lyric .toxic.fx { --pulse: sway 1.6s; }
+#lyric .toxic.fx { --pulse: sway 1.9s; }
+#lyric .ghost.fx.on { --pulse: haunt 2.8s; }
+#lyric .speed.fx { --pulse: crackle .5s; }
+#lyric .error.fx.on { text-shadow: -.035em 0 0 rgb(255 32 110 / .85), .035em 0 0 rgb(0 225 255 / .85), 0 0 .5em rgb(0 217 255 / .45), 0 .1em .5em rgb(0 0 0 / .5); }
 #lyric :is(.dream, .nature).fx { --pulse: sway 2.8s; }
 #lyric .hue i { color: var(--mid); }
 #lyric .black i { color: #fff; }
@@ -249,6 +266,7 @@ button.song:focus-visible { outline: 2px solid var(--a); outline-offset: -2px; }
 #fonts nav button[aria-pressed="true"] { background: rgb(255 255 255 / .14); border-color: transparent; color: #fff; opacity: 1; }
 #fonts fieldset[hidden] { display: none; }
 #fonts fieldset + fieldset { margin-top: 0; }
+#fonts .edit { border-style: dashed; margin-inline-start: 10px; }
 #fonts legend { font-size: 13px; font-weight: 600; margin-bottom: 8px; opacity: .8; }
 #fonts button { padding: 6px 11px; border: 1px solid rgb(255 255 255 / .16); border-radius: 10px; background: none; color: #fff; font-size: 15px; cursor: pointer; }
 #fonts button:hover { background: rgb(255 255 255 / .12); }
@@ -416,7 +434,7 @@ function school(text) {
   }
   for (const lex of Object.values(LEX)) lex.stems.sort((a, b) => b[0].length - a[0].length);
 }
-const ENDS = [/'s$/, /s$/, /es$/, /ed$/, /d$/, /ing$/, /in'?$/, /ish$/, /er$/, /est$/], UNLIKE = wordSet("staring stared stares wing king sing string strings thing things during butter matter water waters");
+const ENDS = [/'s$/, /s$/, /es$/, /ed$/, /d$/, /ing$/, /in'?$/, /ish$/, /er$/, /est$/], UNLIKE = wordSet("staring stared stares wing king sing string strings thing things during butter matter water waters card cards cared cares caring carer tired bond bonds bonding boned lens lenses lend lends lending minded mined taxed taxes banker raced ridden coated coating seed seeds seeing seer sealed waved shipped banking coding coded pilled molded roted bated sailed tidied tided fashed fasting carted spirited lenin lukas boner bugger bayer mariner");
 function look(k, lang) {
   const lex = LEX[lang];
   if (!lex) return "";
@@ -438,7 +456,29 @@ function tally(text) {
   return n;
 }
 const TETO = /^(?:[テトッー]*テト|テ{3,}|테+토|(?:te)+to(?:(?:te)*to)*(?:risu?)?$)/u, STUTTER = /^(\p{L}{1,3})[-–](?:\1[-–])*(?=\1)/u;
+const ALIAS = { poison: "toxic", acid: "toxic", venom: "toxic", space: "dream", dreams: "dream", galaxy: "dream", star: "dream", thoughts: "mind", thought: "mind", memory: "mind", death: "ghost", horror: "ghost", ghosts: "ghost", glitch: "error", digital: "error", car: "speed", cars: "speed", sea: "ocean", water: "ocean", cash: "money", sad: "rain", flowers: "nature", lightning: "storm", thunder: "storm", king: "gold", music: "party", heart: "love", moon: "night", frozen: "ice", burn: "fire", none: "off", plain: "off" };
+let mine = { whole: new Map(), stems: [], runs: [] };
+function ownWords(text) {
+  const next = { whole: new Map(), stems: [], runs: [] }, brush = document.createElement("canvas").getContext("2d");
+  for (const row of text.slice(0, 200000).split(/\r?\n/)) {
+    const cut = row.indexOf("="), name = row.slice(0, cut).trim().toLowerCase();
+    if (cut < 1 || row.trim()[0] === ";") continue;
+    let hue = ALIAS[name] ?? name;
+    if (hue !== "off" && !(hue in THEMES)) { if (!CSS.supports("color", hue)) continue; brush.fillStyle = "#000000"; brush.fillStyle = hue; hue = brush.fillStyle; if (hue[0] !== "#") continue; }
+    for (const said of row.slice(cut + 1).split(/[,、，]/)) {
+      const word = said.trim(), stem = word.endsWith("*"), ks = word.replace(/\*$/, "").split(/\s+/).map(plain).filter(Boolean), k = ks.join("");
+      if (!k) continue;
+      if (stem) next.stems.push([k, hue]);
+      else if (ks.length > 1 || CJK.test(k)) next.runs.push([k, hue]);
+      else next.whole.set(k, hue);
+    }
+  }
+  next.stems.sort((a, b) => b[0].length - a[0].length); next.runs.sort((a, b) => b[0].length - a[0].length);
+  mine = next;
+}
 function hueOf(k, spoken) {
+  const said = k && (mine.whole.get(k) ?? mine.stems.find(([w]) => k.startsWith(w))?.[1]);
+  if (said) return said;
   if (TETO.test(k)) return "teto";
   if (!k || /^(.)\1+$/u.test(k)) return "";
   k = k.replace(STUTTER, "");
@@ -464,6 +504,14 @@ function hues(all) {
   const here = tally(all.map(w => w.word).join(" ")), best = LATIN.map(l => [l, (here[l] || 0) + (facts.spoken[l] || 0)]).sort((a, b) => b[1] - a[1])[0];
   const spoken = { lang: best[1] ? best[0] : "en", sure: Object.keys(here).length > 0 }, ks = all.map(w => plain(w.word)), out = ks.map(k => hueOf(k, spoken));
   ks.forEach((k, n) => { const h = n && PAIR.get(ks[n - 1] + " " + k); if (h) out[n - 1] = out[n] = h; });
+  if (mine.runs.length) ks.forEach((_, n) => {
+    let all = "";
+    for (let m = n; m < ks.length && m < n + 12; m++) {
+      all += ks[m];
+      const hit = mine.runs.find(([w]) => w === all);
+      if (hit) { for (let q = n; q <= m; q++) out[q] = hit[1]; break; }
+    }
+  });
   return out;
 }
 let facts = { seen: new Map(), title: new Set(), lines: 1, spoken: {}, usual: 0 };
@@ -504,6 +552,7 @@ function picks(all, timed) {
     if ([...out.keys()].some(n => Math.abs(n - c.n) < 2 || root(all[n].word) === root(c.w.word))) continue;
     out.set(c.n, own[c.n] || "tint");
   }
+  for (const [n, h] of out) if (h === "off") out.delete(n);
   return out;
 }
 function heft(word) {
@@ -823,6 +872,17 @@ function sprite(kind, colour) {
   if (kind === "flake") { c.lineWidth = 4; c.translate(32, 32); for (let k = 0; k < 6; k++) { c.rotate(TAU / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -26); c.moveTo(-7, -21); c.lineTo(0, -14); c.lineTo(7, -21); c.stroke(); } }
   if (kind === "bubble") { c.lineWidth = 3; c.globalAlpha = .9; c.beginPath(); c.arc(32, 32, 25, 0, TAU); c.stroke(); c.globalAlpha = .16; c.fill(); c.globalAlpha = .85; c.strokeStyle = "white"; c.beginPath(); c.arc(32, 32, 17, 3.5, 4.5); c.stroke(); }
   if (kind === "note") { c.beginPath(); c.ellipse(24, 48, 12, 9, -.4, 0, TAU); c.fill(); c.lineWidth = 5; c.beginPath(); c.moveTo(34, 46); c.lineTo(34, 10); c.quadraticCurveTo(40, 22, 52, 24); c.stroke(); }
+  if (kind === "skull") { c.globalAlpha = .92; c.beginPath(); c.arc(32, 26, 20, 0, TAU); c.fill(); c.beginPath(); c.roundRect(20, 38, 24, 17, 5); c.fill(); c.globalCompositeOperation = "destination-out"; c.globalAlpha = 1; c.beginPath(); c.ellipse(24, 28, 5.6, 6.6, .2, 0, TAU); c.ellipse(40, 28, 5.6, 6.6, -.2, 0, TAU); c.fill(); c.beginPath(); c.moveTo(32, 34); c.lineTo(28.5, 41); c.lineTo(35.5, 41); c.fill(); c.lineWidth = 2; for (const x of [27, 32, 37]) { c.beginPath(); c.moveTo(x, 47); c.lineTo(x, 56); c.stroke(); } }
+  if (kind === "bill") { c.beginPath(); c.roundRect(3, 17, 58, 30, 4); c.fill(); c.strokeStyle = "rgb(255 255 255 / .75)"; c.lineWidth = 2; c.beginPath(); c.roundRect(7, 21, 50, 22, 3); c.stroke(); c.beginPath(); c.arc(32, 32, 8, 0, TAU); c.stroke(); c.fillStyle = "rgb(255 255 255 / .85)"; c.beginPath(); c.arc(14, 32, 2.5, 0, TAU); c.arc(50, 32, 2.5, 0, TAU); c.fill(); }
+  if (kind === "coin") { const g = c.createLinearGradient(12, 8, 52, 56); g.addColorStop(0, "#fff3b8"); g.addColorStop(.45, "#ffc93a"); g.addColorStop(1, "#b87908"); c.fillStyle = g; c.beginPath(); c.arc(32, 32, 27, 0, TAU); c.fill(); c.strokeStyle = "#a86c06"; c.lineWidth = 3; c.beginPath(); c.arc(32, 32, 20, 0, TAU); c.stroke(); c.fillStyle = "#fff6cf"; c.beginPath(); for (let k = 0; k < 10; k++) { const t = k * TAU / 10, r = k % 2 ? 5 : 12; c.lineTo(32 + Math.sin(t) * r, 32 - Math.cos(t) * r); } c.fill(); }
+  if (kind === "fish") { c.beginPath(); c.moveTo(4, 32); c.bezierCurveTo(14, 14, 36, 14, 46, 31); c.lineTo(60, 18); c.lineTo(56, 32); c.lineTo(60, 46); c.lineTo(46, 33); c.bezierCurveTo(36, 50, 14, 50, 4, 32); c.fill(); c.fillStyle = "rgb(255 255 255 / .4)"; c.beginPath(); c.ellipse(24, 39, 14, 4, 0, 0, TAU); c.fill(); c.fillStyle = "#0c1420"; c.beginPath(); c.arc(14, 29, 2.6, 0, TAU); c.fill(); }
+  if (kind === "orange") { const g = c.createRadialGradient(24, 26, 2, 32, 35, 25); g.addColorStop(0, "#ffd27a"); g.addColorStop(.5, "#ff9a1f"); g.addColorStop(1, "#e06a00"); c.fillStyle = g; c.beginPath(); c.arc(32, 36, 23, 0, TAU); c.fill(); c.fillStyle = "#4fbf4a"; c.beginPath(); c.moveTo(32, 15); c.quadraticCurveTo(40, 1, 54, 8); c.quadraticCurveTo(46, 19, 32, 15); c.fill(); }
+  if (kind === "banana") { c.fillStyle = "#ffd93a"; c.beginPath(); c.moveTo(12, 9); c.quadraticCurveTo(12, 48, 57, 45); c.quadraticCurveTo(54, 58, 38, 58); c.quadraticCurveTo(3, 56, 5, 12); c.fill(); c.fillStyle = "#6b4a12"; c.beginPath(); c.roundRect(4, 4, 9, 8, 2); c.fill(); c.beginPath(); c.arc(56, 48, 3.4, 0, TAU); c.fill(); }
+  if (kind === "cone") { c.fillStyle = "#d99a4e"; c.beginPath(); c.moveTo(17, 32); c.lineTo(47, 32); c.lineTo(32, 62); c.fill(); c.fillStyle = "#8fc4ff"; c.beginPath(); c.arc(32, 21, 17, 0, TAU); c.fill(); c.beginPath(); c.roundRect(14, 26, 36, 9, 4.5); c.fill(); c.fillStyle = "rgb(255 255 255 / .65)"; c.beginPath(); c.ellipse(25, 14, 6, 4, -.6, 0, TAU); c.fill(); }
+  if (kind === "carrot") { c.fillStyle = "#ff8a2a"; c.beginPath(); c.moveTo(18, 22); c.quadraticCurveTo(32, 12, 46, 22); c.quadraticCurveTo(44, 44, 32, 62); c.quadraticCurveTo(20, 44, 18, 22); c.fill(); c.strokeStyle = "#d9640c"; c.lineWidth = 2; c.beginPath(); c.moveTo(22, 30); c.lineTo(32, 31); c.moveTo(42, 38); c.lineTo(34, 39); c.stroke(); c.strokeStyle = "#54c94a"; c.lineWidth = 5; for (const x of [20, 32, 44]) { c.beginPath(); c.moveTo(32, 19); c.lineTo(x, 4); c.stroke(); } }
+  if (kind === "phone") { c.beginPath(); c.roundRect(17, 3, 30, 58, 6); c.fill(); c.fillStyle = "#222736"; c.beginPath(); c.roundRect(21, 9, 22, 24, 2); c.fill(); c.fillStyle = "#6fe0ff"; c.fillRect(23, 11, 18, 20); c.fillStyle = "rgb(0 0 0 / .45)"; for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) c.fillRect(22 + x * 7.5, 38 + y * 7, 5, 4); }
+  if (kind === "cup") { c.fillStyle = "#fbf4e8"; c.beginPath(); c.moveTo(12, 18); c.lineTo(52, 18); c.quadraticCurveTo(50, 52, 32, 54); c.quadraticCurveTo(14, 52, 12, 18); c.fill(); c.fillStyle = "#c9d9ee"; c.beginPath(); c.ellipse(32, 18, 20, 6, 0, 0, TAU); c.fill(); c.strokeStyle = colour; c.lineWidth = 3; c.beginPath(); c.moveTo(15, 32); c.quadraticCurveTo(32, 38, 49, 32); c.stroke(); }
+  if (kind.startsWith("text:")) { c.font = "800 52px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(kind.slice(5), 32, 35, 60); }
   if (kind === "spiral") { c.lineWidth = 6; c.beginPath(); for (let a = 0; a < 15; a += .3) c.lineTo(32 + Math.cos(a) * a * 1.7, 32 + Math.sin(a) * a * 1.7); c.stroke(); }
   SPRITES.set(key, e);
   return e;
@@ -902,6 +962,86 @@ function pour(drain) {
 }
 function feet(w) { dots(w); return w.feet?.length ? w.feet : w.dots; }
 const GORE = ["#d3001f", "#b80420", "#8d0016", "#ff2f45"];
+const stays = w => w.el.isConnected && !w.el.parentNode.classList.contains("gone");
+const droplet = (at, e, size, wait = 0, colour = "#b80420") => mote({ ...at, age: -wait, life: between(.5, .68), fall: e * 8.5, size, tall: 1.35, img: sprite("drop", colour), fadeIn: .02, end: m => { for (let k = 0; k < 5; k++) mote({ x: m.x, y: m.y, vx: any(e * 1.3), vy: -e * between(.4, 1.4), fall: e * 7, life: between(.18, .34), size: size * between(.2, .42), img: sprite("dot", colour), fadeIn: .02 }); } });
+function ooze(w, { shades = ["#e3122f", "#b80420", "#8d0016"], shine = "#ffb3bd", much = 2 } = {}) {
+  const e = emOf(w), some = Math.round(Math.min(9, Math.max(2, w.el.offsetWidth / e * much)) * (soften ? .6 : 1)), taken = [];
+  for (let tries = 0; taken.length < some && tries < 60; tries++) {
+    const d = oneOf(feet(w));
+    if (taken.some(x => Math.abs(x - d[0]) * w.el.offsetWidth < e * .17)) continue;
+    taken.push(d[0]);
+    const long = e * between(.16, .62), root = e * between(.045, .075), bulb = e * between(.036, .056), slow = between(1.8, 3.6);
+    let turn = 0;
+    mote({ life: 1e6, age: -between(.45, 1.1), keep: () => stays(w), draw: (c, m) => {
+      const at = spot(w, d), t = m.age / slow, lap = Math.floor(t), k = t - lap, less = lap ? .55 : 0, run = m.bye == null ? 0 : (1 - m.bye) * e * .9;
+      const l = long * (less + (1 - less) * (1 - (1 - k) ** 2)) + run, full = bulb * (.75 + .5 * k), neck = Math.max(root * .26, root * .5 * (1 - l / (e * 1.4))), y = at.y - e * .05;
+      if (lap > turn) { turn = lap; droplet({ x: at.x, y: y + long }, e, bulb * 2.7, 0, shades[1]); }
+      const g = c.createLinearGradient(0, y, 0, y + l + full); g.addColorStop(0, shades[0]); g.addColorStop(.6, shades[1]); g.addColorStop(1, shades[2]);
+      c.globalAlpha = m.bye ?? Math.min(1, m.age / .15); c.fillStyle = g; c.beginPath(); c.moveTo(at.x - root, y); c.bezierCurveTo(at.x - root * .5, y + l * .18, at.x - neck, y + l * .4, at.x - neck, y + l * .72);
+      c.quadraticCurveTo(at.x - neck, y + l - full * .4, at.x - full, y + l); c.arc(at.x, y + l, full, Math.PI, 0, true); c.quadraticCurveTo(at.x + neck, y + l - full * .4, at.x + neck, y + l * .72); c.bezierCurveTo(at.x + neck, y + l * .4, at.x + root * .5, y + l * .18, at.x + root, y); c.fill();
+      c.globalAlpha *= .6; c.fillStyle = shine; c.beginPath(); c.ellipse(at.x - full * .35, y + l - full * .1, full * .2, full * .4, .3, 0, TAU); c.fill();
+    } });
+  }
+}
+function wash() {
+  const n = 40, bend = between(0, 6), at = x => `polygon(${[...Array.from({ length: n + 1 }, (_, k) => `${(x + Math.sin(k * .5 + bend) * 7 + Math.sin(k * 1.3) * 3).toFixed(1)}% ${(-60 + 220 * k / n).toFixed(1)}%`), "-60% 160%", "-60% -60%"].join(", ")})`;
+  return [at(-40), at(135)];
+}
+function slices(w, go, o, n = 9) {
+  const box = w.el.parentNode, p = pose(box.show.feel);
+  for (let k = 0; k < n; k++) {
+    const c = w.el.cloneNode(true), a = -30 + 160 * k / n, b = -30 + 160 * (k + 1) / n, s = () => any(k % 2 ? 1.1 : .45).toFixed(2);
+    Object.assign(c.style, { position: "absolute", left: w.el.offsetLeft + "px", top: w.el.offsetTop + "px", width: w.el.offsetWidth + "px", clipPath: `inset(${a.toFixed(1)}% -80% ${(100 - b).toFixed(1)}% -80%)` });
+    box.append(c);
+    go(c, [0, .14, .27, .4, .55, .68].map((t, i) => ({ opacity: i > 2 && Math.random() < .3 ? .2 : 1, transform: `translateX(${i ? s() : 0}em) ${p}`, offset: t, easing: "steps(1)" })).concat({ opacity: 0, transform: `translateX(${(any(3)).toFixed(2)}em) ${p}` }), o);
+  }
+  w.el.style.visibility = "hidden";
+}
+const rips = (w, wait = 0) => { const e = emOf(w), at = spot(w), all = Array.from({ length: 3 + Math.random() * 4 | 0 }, () => [any(e * .9), any(e * .45), e * between(.2, 1.3), e * between(.02, .1), oneOf(["#00f0ff", "#ff2fa0", "#ffffff", "#00f0ff"])]); mote({ ...at, age: -wait, life: between(.07, .16), draw: (c, m) => { c.globalAlpha = .85; for (const [x, y, l, h, colour] of all) { c.fillStyle = colour; c.fillRect(m.x + x, m.y + y, l, h); } } }); };
+const wisp = (w, e, o) => { const s = between(.1, .19) * e, seed = Math.random() * 9, tall = between(6, 10) | 0; mote({ ...around(w, .15), vy: -e * between(.4, .95), life: between(1.2, 2.2), add: true, draw: (c, m, k) => { const img = sprite("glow", "#bccbff"); for (let n = tall * 2; n >= 0; n--) { const q = 1 - n / (tall * 2 + 1), r = s * (.7 + 1.5 * q); c.globalAlpha = Math.sin(Math.PI * k) * .26 * q; c.drawImage(img, m.x + Math.sin(m.age * 4 + seed - n * .25) * s * (.5 + n * .08) - r, m.y + n * s * .37 - r, r * 2, r * 2); } }, ...o }); };
+const spook = (w, e, colour, o) => { const at = high(w); mote({ x: at.x, y: at.y - e * .05, vy: -e * between(.25, .5), sway: e * .35, life: between(1.5, 2.3), size: e * between(.36, .56), grow: .3, rot: any(.25), a: .75, fadeIn: .3, img: sprite("skull", colour), ...o }); };
+const streak = (w, e, o) => { const at = around(w, .7), l = e * between(.8, 2.4), hue = oneOf(["255 255 255", "255 190 140", "255 110 60"]); mote({ ...at, x: at.x + e, vx: -e * between(9, 17), life: between(.16, .32), add: true, front: Math.random() < .25, draw: (c, m, k) => { const g = c.createLinearGradient(m.x, 0, m.x + l, 0); g.addColorStop(0, `rgb(${hue} / .75)`); g.addColorStop(1, `rgb(${hue} / 0)`); c.globalAlpha = Math.sin(Math.PI * k); c.strokeStyle = g; c.lineWidth = Math.max(1, e * .02); c.beginPath(); c.moveTo(m.x, m.y); c.lineTo(m.x + l, m.y); c.stroke(); }, ...o }); };
+let milky = null;
+function galaxy() {
+  if (milky) return milky;
+  milky = Object.assign(document.createElement("canvas"), { width: 420, height: 420 });
+  const c = milky.getContext("2d"); c.translate(210, 210); c.globalCompositeOperation = "lighter";
+  const core = c.createRadialGradient(0, 0, 0, 0, 0, 120); core.addColorStop(0, "rgb(255 236 250 / .95)"); core.addColorStop(.14, "rgb(255 170 235 / .55)"); core.addColorStop(.5, "rgb(130 90 255 / .2)"); core.addColorStop(1, "rgb(60 60 255 / 0)");
+  c.fillStyle = core; c.fillRect(-210, -210, 420, 420);
+  for (let k = 0; k < 150; k++) {
+    const far = (k + 6) / 156, a = (k % 2) * Math.PI + far * 6.4 + any(.1), r = 10 + far * 185, q = 14 + 30 * far, img = sprite("glow", oneOf(["#b79bff", "#ff8fe6", "#7f8cff", "#6fb4ff"]));
+    c.globalAlpha = .34 * (1 - far * .75); c.drawImage(img, Math.cos(a) * r - q, Math.sin(a) * r - q, q * 2, q * 2);
+  }
+  for (let k = 0; k < 2600; k++) {
+    const far = Math.random() ** .75, a = (k % 2) * Math.PI + far * 6.4 + any(.42) * (1 - far * .35), r = 10 + far * 192, x = Math.cos(a) * r, y = Math.sin(a) * r;
+    c.globalAlpha = between(.25, 1) * (1 - far * .6); c.fillStyle = oneOf(["#ffffff", "#ffc4f5", "#b79bff", "#7fc4ff", "#ff8fe6"]);
+    c.beginPath(); c.arc(x, y, Math.random() < .06 ? between(1.6, 2.8) : between(.6, 1.4), 0, TAU); c.fill();
+  }
+  return milky;
+}
+function constellation(w) {
+  const e = emOf(w), n = 6;
+  let turn = -1, stars = [];
+  mote({ life: 1e6, age: -.7, add: true, keep: () => stays(w), draw: (c, m) => {
+    const span = 4.6, lap = Math.floor(m.age / span), k = m.age / span - lap;
+    if (lap !== turn) { turn = lap; const up = Math.random() < .5 ? -1 : 1; stars = Array.from({ length: n }, (_, i) => [-.56 + 1.12 * i / (n - 1) + any(.05), up * (.62 + any(.17)), between(.06, .12)]); }
+    const show = Math.min(1, (1 - k) / .2) * (m.bye ?? 1), all = stars.map(d => spot(w, d)), grown = Math.min(1, k / .45) * (n - 1);
+    c.strokeStyle = "#cfe0ff"; c.lineWidth = Math.max(.8, e * .012); c.globalAlpha = .55 * show; c.beginPath(); c.moveTo(all[0].x, all[0].y);
+    for (let i = 1; i < n && grown > i - 1; i++) { const q = Math.min(1, grown - i + 1), a = all[i - 1], b = all[i]; c.lineTo(a.x + (b.x - a.x) * q, a.y + (b.y - a.y) * q); }
+    c.stroke();
+    all.forEach((p, i) => { const on = Math.min(1, Math.max(0, grown - i + 1)); if (!on) return; const r = e * stars[i][2] * (1.7 + .4 * Math.sin(m.age * 5 + i * 2)) * on; c.globalAlpha = show; c.drawImage(sprite("star", "#cdbcff"), p.x - r, p.y - r, r * 2, r * 2); });
+  } });
+}
+const singer = (item, tones, come, bye, { size = [.24, .4], note = tones[0] } = {}) => {
+  const throwIt = (w, e, o) => mote({ ...spot(w), vx: any(e * 3), vy: -e * between(1.4, 3.6), fall: e * 6.5, drag: .7, life: between(.8, 1.3), size: e * between(...size), spin: any(7), rot: any(1), img: sprite(item, tones[2]), fadeIn: .03, ...o });
+  const sing = (w, e, o) => mote({ ...high(w), vy: -e * between(.5, 1), vx: any(e * .4), sway: e * .9, life: between(1, 1.8), size: e * between(.22, .38), rot: any(.3), swell: true, img: sprite("note", oneOf([note, tones[1]])), ...o });
+  return {
+    come,
+    born: w => { burst(w, 9, e => throwIt(w, e, { age: -.1 })); burst(w, 5, e => sing(w, e)); burst(w, 6, e => twinkle(around(w), e, tones[1], { age: -between(0, .4) })); },
+    live: (w, dt) => { every(w, 0, .75, dt, e => mote({ ...high(w), vy: -e * between(.35, .8), sway: e * .8, life: between(1.2, 2), size: e * between(...size), rot: any(.5), spin: any(1.6), swell: true, img: sprite(item, tones[2]) })); every(w, 1, .9, dt, e => sing(w, e)); every(w, 2, .8, dt, e => twinkle(spot(w), e, tones[1])); },
+    go: { ms: 620, to: bye, burst: (w, o) => { burst(w, 9, e => throwIt(w, e, { age: -(o.delay / 1000 + between(.12, .32)) })); burst(w, 5, e => sing(w, e, { age: -(o.delay / 1000 + between(.05, .3)) })); } },
+  };
+};
 const FLAME = ["#fff1a8", "#ffb62e", "#ff6a00", "#d92200"], PARTY = ["#ff5c7a", "#ffb13d", "#f7ff5c", "#4dffa1", "#4dc3ff", "#c17bff"];
 const flame = (at, e, big = 1) => mote({ x: at.x + any(e * .05), y: at.y - e * .1, vx: any(e * .16), vy: -e * between(.6, 1.5), life: between(.35, .75), size: e * between(.24, .42) * big, grow: -.7, tall: 1.9, sway: e * .35, a: .62, front: false, add: true, imgs: FLAME, kind: "glow", fadeIn: .1 });
 const ember = (at, e, o) => mote({ ...at, vx: any(e * .7), vy: -e * between(.8, 2.3), life: between(.6, 1.5), size: e * between(.05, .12), grow: -.5, sway: e * .8, drag: .5, img: sprite("ember", oneOf(["#ff9a1f", "#ff6200", "#ffd257"])), add: true, ...o });
@@ -936,31 +1076,16 @@ const THEMES = {
   blood: {
     come: { lead: 150, ms: 880, to: p => { const [from, half, to] = pour(false); return [{ opacity: 1, clipPath: from, transform: `${p} scale(1.05)`, filter: "brightness(1.5) blur(0px)", easing: "cubic-bezier(.3, 0, .6, 1)" }, { clipPath: half, offset: .45, easing: "cubic-bezier(.3, 0, .4, 1)" }, { clipPath: to, transform: `${p} scale(1)`, filter: CLEAN, offset: .9 }, { opacity: 1, clipPath: to, transform: p, filter: CLEAN }]; } },
     born: w => {
-      const e = emOf(w), some = Math.round(Math.min(9, Math.max(2, w.el.offsetWidth / e * 2)) * (soften ? .6 : 1)), taken = [], here = () => w.el.isConnected && !w.el.parentNode.classList.contains("gone");
+      const e = emOf(w);
       burst(w, 4, () => THEMES.blood.splat(w, e));
       burst(w, 22, () => { const a = Math.random() * TAU, v = e * between(1, 4.4); mote({ ...spot(w), vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7 - e * .9, fall: e * 8, drag: 1, life: between(.4, .8), size: e * between(.04, .14), img: sprite("dot", oneOf(GORE)), fadeIn: .02 }); });
-      for (let tries = 0; taken.length < some && tries < 60; tries++) {
-        const d = oneOf(feet(w));
-        if (taken.some(x => Math.abs(x - d[0]) * w.el.offsetWidth < e * .17)) continue;
-        taken.push(d[0]);
-        const long = e * between(.16, .62), root = e * between(.045, .075), bulb = e * between(.036, .056), slow = between(1.8, 3.6), start = between(.45, 1.1);
-        let turn = 0;
-        mote({ life: 1e6, age: -start, keep: here, draw: (c, m) => {
-          const at = spot(w, d), t = m.age / slow, lap = Math.floor(t), k = t - lap, less = lap ? .55 : 0, run = m.bye == null ? 0 : (1 - m.bye) * e * .9;
-          const l = long * (less + (1 - less) * (1 - (1 - k) ** 2)) + run, full = bulb * (.75 + .5 * k), neck = Math.max(root * .26, root * .5 * (1 - l / (e * 1.4))), y = at.y - e * .05;
-          if (lap > turn) { turn = lap; THEMES.blood.fall({ x: at.x, y: y + long }, e, bulb * 2.7); }
-          const g = c.createLinearGradient(0, y, 0, y + l + full); g.addColorStop(0, "#e3122f"); g.addColorStop(.6, "#b80420"); g.addColorStop(1, "#8d0016");
-          c.globalAlpha = m.bye ?? Math.min(1, m.age / .15); c.fillStyle = g; c.beginPath(); c.moveTo(at.x - root, y); c.bezierCurveTo(at.x - root * .5, y + l * .18, at.x - neck, y + l * .4, at.x - neck, y + l * .72);
-          c.quadraticCurveTo(at.x - neck, y + l - full * .4, at.x - full, y + l); c.arc(at.x, y + l, full, Math.PI, 0, true); c.quadraticCurveTo(at.x + neck, y + l - full * .4, at.x + neck, y + l * .72); c.bezierCurveTo(at.x + neck, y + l * .4, at.x + root * .5, y + l * .18, at.x + root, y); c.fill();
-          c.globalAlpha *= .6; c.fillStyle = "#ffb3bd"; c.beginPath(); c.ellipse(at.x - full * .35, y + l - full * .1, full * .2, full * .4, .3, 0, TAU); c.fill();
-        } });
-      }
+      ooze(w);
     },
     splat: (w, e, o) => {
       const r = e * between(.16, .4), blobs = Array.from({ length: 15 }, (_, k) => { const a = Math.random() * TAU, far = k < 7 ? between(0, .55) : between(.8, 2); return [Math.cos(a) * far * r, Math.sin(a) * far * r * .8, r * (k < 7 ? between(.35, .7) : between(.05, .17))]; }), runs = [between(-.4, 0), between(.1, .5)].map(x => [x * r, r * between(.9, 2.2)]);
       mote({ ...around(w, .15), life: between(1.7, 2.6), front: false, draw: (c, m, k) => { const pop = Math.min(1, m.age / .09), sink = Math.min(1, m.age / 1.3); c.globalAlpha = .62 * Math.min(1, (1 - k) / .4); c.fillStyle = "#8d0016"; c.beginPath(); for (const [x, y, q] of blobs) { c.moveTo(m.x + x * pop + q * pop, m.y + y * pop); c.arc(m.x + x * pop, m.y + y * pop, q * pop, 0, TAU); } for (const [x, l] of runs) { const t = r * .07; c.moveTo(m.x + x - t, m.y); c.lineTo(m.x + x - t, m.y + l * sink); c.arc(m.x + x, m.y + l * sink, t, Math.PI, 0, true); c.lineTo(m.x + x + t, m.y); } c.fill("nonzero"); }, ...o });
     },
-    fall: (at, e, size, wait = 0) => mote({ ...at, age: -wait, life: between(.5, .68), fall: e * 8.5, size, tall: 1.35, img: sprite("drop", "#b80420"), fadeIn: .02, end: m => { for (let k = 0; k < 5; k++) mote({ x: m.x, y: m.y, vx: any(e * 1.3), vy: -e * between(.4, 1.4), fall: e * 7, life: between(.18, .34), size: size * between(.2, .42), img: sprite("dot", "#b80420"), fadeIn: .02 }); } }),
+    fall: (at, e, size, wait = 0) => droplet(at, e, size, wait),
     live: (w, dt) => every(w, 0, .3, dt, e => { const at = spot(w, oneOf(feet(w))); THEMES.blood.fall(at, e, e * between(.08, .13)); }),
     go: { ms: 900, to: p => { const [from, half, to] = pour(true); return [{ opacity: 1, clipPath: from, transform: `${p} translateY(0)`, filter: CLEAN, easing: "cubic-bezier(.4, 0, .7, .8)" }, { opacity: 1, clipPath: half, transform: `${p} translateY(.05em) scale(1, 1.06)`, offset: .5, easing: "cubic-bezier(.4, .2, .8, .8)" }, { opacity: 1, offset: .8 }, { opacity: 0, clipPath: to, transform: `${p} translateY(.3em) scale(1, 1.3)`, filter: "brightness(.55) blur(1px)" }]; },
       burst: (w, o) => {
@@ -1024,8 +1149,11 @@ const THEMES = {
     come: { lead: 240, ms: 1250, to: p => [{ opacity: 0, transform: `${p} translate(.2em, .3em) scale(.25) rotate(-10deg)`, filter: "brightness(2.6) blur(10px)", easing: "cubic-bezier(.15, .7, .25, 1)" }, { opacity: 1, offset: .35 }, { transform: `${p} translate(-.03em, -.08em) scale(1.06) rotate(1.5deg)`, filter: CLEAN, offset: .65, easing: "ease-in-out" }, { opacity: 1, transform: `${p} translate(0, 0) scale(1) rotate(0deg)`, filter: CLEAN }] },
     born: w => {
       burst(w, 20, (e, k, n) => { const a = k / n * TAU + any(.3), to = spot(w, [Math.cos(a) * .2, Math.sin(a) * .2]); mote({ ...to, vx: Math.cos(a) * e * between(1.4, 3.4), vy: Math.sin(a) * e * between(.8, 1.9), drag: 1.8, life: between(.8, 1.6), size: e * between(.08, .24), swell: true, img: sprite("star", oneOf(["#cdbcff", "#a9dcff", "#ffc4f5"])), add: true }); });
-      burst(w, 7, e => THEMES.dream.cloud(w, e));
+      burst(w, 9, e => THEMES.dream.cloud(w, e));
       THEMES.night.shoot(w);
+      const way = Math.random() < .5 ? -1 : 1, lean = any(.22);
+      mote({ life: 1e6, front: false, add: true, keep: () => stays(w), draw: (c, m) => { const e = emOf(w), at = spot(w, [0, 0]), wake = 1 - (1 - Math.min(1, m.age / 1.5)) ** 3, bye = m.bye ?? 1, r = (Math.min(w.geo.w, e * 5) * .5 + e * 1.05) * (.35 + .65 * wake) * (.55 + .45 * bye); c.save(); c.globalAlpha = wake * bye; c.translate(at.x, at.y); c.rotate(lean); c.scale(1, Math.min(.62, .36 + e * .4 / r)); c.rotate(way * (m.age * .22 + (1 - wake) * 3 + (1 - bye) * 2)); c.drawImage(galaxy(), -r, -r, r * 2, r * 2); c.restore(); } });
+      constellation(w);
       const far = Math.random() * TAU, back = Math.random() < .5 ? -1 : 1;
       mote({ life: 1e6, keep: () => w.el.isConnected && !w.el.parentNode.classList.contains("gone"), draw: (c, m) => {
         const e = emOf(w), at = spot(w, [0, 0]), a = far + m.age * .95 * back, deep = Math.sin(a), rx = w.geo.w * .5 + e * .42, ry = e * .42, tilt = -.13, x = Math.cos(a) * rx, y = deep * ry;
@@ -1043,7 +1171,8 @@ const THEMES = {
     live: (w, dt) => {
       every(w, 0, 1.5, dt, e => THEMES.dream.cloud(w, e));
       every(w, 1, 3.2, dt, e => twinkle(around(w, .9), e, oneOf(["#cdbcff", "#a9dcff", "#ffc4f5"]), { life: between(.8, 1.9), size: e * between(.06, .2), front: Math.random() < .5 }));
-      every(w, 2, .16, dt, () => THEMES.night.shoot(w));
+      every(w, 2, .2, dt, () => THEMES.night.shoot(w));
+      every(w, 3, 2.6, dt, e => twinkle(spot(w), e, "#ffffff", { life: between(.3, .8), size: e * between(.07, .2) }));
     },
     go: { ms: 820, to: p => [{ opacity: 1, transform: p, filter: CLEAN, easing: "ease-out" }, { opacity: 1, transform: `${p} scale(1.07) rotate(-2deg)`, offset: .3, easing: "cubic-bezier(.6, 0, .9, .5)" }, { opacity: 1, offset: .55 }, { opacity: 0, transform: `${p} translateY(-.5em) scale(.08) rotate(24deg)`, filter: "brightness(3) blur(5px)" }],
       burst: (w, o) => {
@@ -1058,12 +1187,108 @@ const THEMES = {
     go: { ms: 700, to: p => [{ opacity: 1, transform: p, filter: CLEAN, easing: "ease-out" }, { transform: `${p} translateX(-.12em) skewX(8deg)`, offset: .22, easing: "cubic-bezier(.6, 0, .9, .5)" }, { opacity: 1, offset: .5 }, { opacity: 0, transform: `${p} translate(2em, -.5em) skewX(-26deg) rotate(6deg)`, filter: "brightness(1) blur(6px)" }], burst: (w, o) => burst(w, 26, (e, k) => flutter(spot(w), e, k % 3 ? "leaf" : "petal", k % 3 ? LEAF : BLOOM, { age: -(o.delay / 1000 + between(.05, .35)), vx: e * between(1.4, 4), vy: any(e * .9) - e * .3, life: between(.6, 1.2) })) },
   },
   toxic: {
-    come: { lead: 150, ms: 860, to: p => [[1.4, 0], [.76, 1.35], [1.2, .8], [.9, 1.12], [1.04, .97], [1, 1]].map(([x, y], n) => ({ opacity: n ? 1 : 0, transform: `${p} translateY(.5em) scale(${x}, ${y}) translateY(-.5em)`, offset: [0, .25, .45, .64, .83, 1][n], easing: "ease-in-out" })) },
-    born: w => burst(w, 14, e => THEMES.toxic.fizz(w, e, { vy: -e * between(.8, 1.9) })),
-    fizz: (w, e, o) => mote({ ...spot(w), vy: -e * between(.35, .9), sway: e * .5, life: between(.8, 1.5), size: e * between(.08, .24), img: sprite("bubble", oneOf(["#9dff3c", "#36f59a", "#c98bff"])), ...o }),
-    live: (w, dt) => { every(w, 0, 2.6, dt, e => THEMES.toxic.fizz(w, e)); every(w, 1, 1, dt, e => puff(low(w), e, oneOf(["#5dc81f", "#7a35c9"]), { vy: -e * .25, a: .4 })); every(w, 2, .5, dt, e => mote({ ...low(w), life: .9, fall: e * 3.6, size: e * between(.1, .16), img: sprite("drop", "#8df02f"), fadeIn: .3 })); },
-    go: { ms: 720, to: p => LEAVES.melt.to(p), burst: (w, o) => { burst(w, 16, e => THEMES.toxic.fizz(w, e, { age: -(o.delay / 1000 + between(0, .3)) })); burst(w, 5, e => puff(spot(w), e, "#5dc81f", { age: -o.delay / 1000 - .15 })); } },
+    come: { lead: 170, ms: 940, to: p => { const [to, half, from] = pour(true); return [{ opacity: 1, clipPath: from, transform: `${p} scale(1.04, .94)`, filter: "brightness(1.9) blur(0px)", easing: "cubic-bezier(.3, 0, .5, 1)" }, { clipPath: half, transform: `${p} scale(.97, 1.05)`, offset: .45, easing: "ease-in-out" }, { clipPath: to, transform: `${p} scale(1.03, .98)`, filter: CLEAN, offset: .82 }, { opacity: 1, clipPath: to, transform: `${p} scale(1)`, filter: CLEAN }]; } },
+    born: w => { burst(w, 22, e => THEMES.toxic.fizz(w, e, { age: -between(0, .6) })); burst(w, 5, e => puff(low(w), e, "#6fbf1a", { age: -between(.1, .4), size: e * between(.6, 1), a: .4 })); spook(w, emOf(w), "#c6ff6a", { age: -.55 }); ooze(w, { shades: ["#8fe600", "#5fc400", "#2c8a00"], shine: "#f2ffc4", much: 1.5 }); },
+    fizz: (w, e, o) => mote({ ...spot(w), vy: -e * between(.12, .4), sway: e * .15, life: between(.45, 1), size: e * between(.05, .15), grow: .9, img: sprite("bubble", oneOf(["#eaffb0", "#b8ff3c", "#6fe000"])), end: m => { for (let k = 0; k < 3; k++) mote({ x: m.x, y: m.y, vx: any(e * .7), vy: any(e * .6), fall: e * 2, life: .18, size: e * .03, img: sprite("dot", "#d6ff70"), fadeIn: .02 }); }, ...o }),
+    live: (w, dt) => {
+      every(w, 0, 5.5, dt, e => THEMES.toxic.fizz(w, e));
+      every(w, 1, 1.1, dt, e => { const at = low(w); puff({ x: at.x, y: at.y + e * .1 }, e, oneOf(["#6fbf1a", "#4d8f12", "#9ad42a"]), { vx: any(e * .55), vy: -e * between(.08, .3), life: between(1.6, 2.6), size: e * between(.6, 1.1), a: .34 }); });
+      every(w, 2, .11, dt, e => spook(w, e, "#c6ff6a"));
+    },
+    go: { ms: 820, run: (w, go, o) => { crumble(w, go, o, { up: -.8, side: .25, tint: ["#a6ff2b", "#5fd000", "#eaffb0"], kind: "bubble", size: .13, rise: true, n: 85 }); burst(w, 9, e => puff(spot(w), e, oneOf(["#6fbf1a", "#4d8f12"]), { age: -(o.delay + between(0, .5) * o.duration) / 1000, vy: -e * between(.5, 1.1), size: e * between(.6, 1), a: .45 })); burst(w, 1, e => spook(w, e, "#c6ff6a", { age: -(o.delay + o.duration * .3) / 1000, vy: -e * .9, size: e * .6 })); } },
   },
+  ghost: {
+    come: { lead: 260, ms: 1250, to: p => [{ opacity: 0, transform: `${p} translateY(.2em) scale(1.12, 1.3) skewX(9deg)`, filter: "brightness(1.6) blur(15px)", textShadow: "-1em 0 .12em rgb(200 215 255 / .5), 1em 0 .12em rgb(200 215 255 / .5)", easing: "ease-out" }, { opacity: .65, offset: .35 }, { opacity: .25, offset: .47 }, { opacity: 1, transform: `${p} translateY(-.05em) scale(1) skewX(-3deg)`, filter: CLEAN, offset: .75 }, { opacity: 1, transform: `${p} translateY(0) scale(1) skewX(0deg)`, filter: CLEAN }] },
+    born: w => { burst(w, 7, e => wisp(w, e, { age: -between(0, .6) })); burst(w, 6, e => puff(low(w), e, "#7686b8", { size: e * between(.8, 1.4), life: between(1.4, 2.4), a: .35 })); spook(w, emOf(w), "#dfe7ff", { age: -.5 }); },
+    live: (w, dt) => { every(w, 0, .8, dt, e => wisp(w, e)); every(w, 1, .8, dt, e => { const at = low(w); puff({ x: at.x, y: at.y + e * .12 }, e, "#66749f", { vx: any(e * .7), vy: -e * .08, life: between(1.8, 3), size: e * between(.8, 1.5), a: .28 }); }); every(w, 2, .13, dt, e => spook(w, e, "#dfe7ff")); },
+    go: { ms: 980, to: p => [{ opacity: 1, transform: `${p} translateY(0) scale(1) skewX(0deg)`, filter: CLEAN, easing: "ease-in" }, { opacity: .7, transform: `${p} translateY(-.12em) scale(.99, 1.08) skewX(-6deg)`, filter: "brightness(1.4) blur(1px)", offset: .4, easing: "ease-in-out" }, { opacity: 0, transform: `${p} translateY(-1.15em) scale(.86, 1.6) skewX(11deg)`, filter: "brightness(1.8) blur(11px)" }],
+      burst: (w, o) => { burst(w, 9, e => wisp(w, e, { age: -(o.delay / 1000 + between(.05, .4)), vy: -e * between(1, 1.8), life: between(.7, 1.2) })); burst(w, 1, e => spook(w, e, "#dfe7ff", { age: -(o.delay / 1000 + .25), vy: -e * 1.1, size: e * .62 })); } },
+  },
+  error: {
+    come: { lead: 100, ms: 560, to: jolt },
+    born: w => { for (let k = 0; k < 7; k++) rips(w, k * .07); burst(w, 14, e => THEMES.error.digit(w, e)); },
+    digit: (w, e, o) => mote({ ...low(w), vy: e * between(.5, 1.3), life: between(.6, 1.2), size: e * between(.15, .26), a: .85, img: sprite("text:" + (Math.random() < .5 ? "0" : "1"), oneOf(["#00f0ff", "#7dffb0", "#ff2fa0"])), fadeIn: .05, ...o }),
+    live: (w, dt) => {
+      every(w, 0, .32, dt, () => { const p = pose(feel); w.el.animate(jolt(p).slice(1).map(({ offset, ...f }, n, all) => ({ ...f, offset: n / (all.length - 1) })), { duration: 240 }); for (let k = 0; k < 4; k++) rips(w, k * .05); });
+      every(w, 1, 1.6, dt, () => rips(w));
+      every(w, 2, 2.2, dt, e => THEMES.error.digit(w, e));
+    },
+    go: { ms: 520, run: (w, go, o) => { slices(w, go, o); for (let k = 0; k < 8; k++) rips(w, (o.delay + o.duration * k / 9) / 1000); burst(w, 16, e => THEMES.error.digit(w, e, { ...spot(w), age: -(o.delay + o.duration * between(.3, .8)) / 1000, vy: any(e * 2), vx: any(e * 2), life: between(.25, .5) })); const at = spot(w, [0, 0]), l = w.el.offsetWidth * .62, e = emOf(w); mote({ ...at, age: -(o.delay + o.duration * .72) / 1000, life: .28, add: true, draw: (c, m, k) => { c.globalAlpha = 1 - k * k; c.fillStyle = "#d8ffff"; const h = Math.max(1, e * .05 * (1 - k)), wide = l * (1 - k) ** 2; c.fillRect(m.x - wide, m.y - h / 2, wide * 2, h); } }); } },
+  },
+  money: {
+    come: { lead: 170, ms: 760, to: p => [[0, -1.25], [.14, 1.25], [.141, -1.25], [.3, 1.25], [.301, -1.25], [.62, .16], [.8, -.05], [1, 0]].map(([t, y], n) => ({ opacity: Math.abs(y) > 1 ? 0 : 1, transform: `${p} translateY(${y}em)`, filter: `brightness(1.2) blur(${t < .5 ? 5 : 0}px)`, offset: t, easing: n < 5 ? "linear" : "ease-out" })).map((f, n, all) => n === all.length - 1 ? { ...f, filter: CLEAN } : f) },
+    born: w => { burst(w, 12, e => THEMES.money.coin(w, e, { age: -between(.25, .5), vy: -e * between(2.2, 4.4) })); burst(w, 6, e => THEMES.money.bill(w, e, { age: -between(.2, .5) })); burst(w, 5, e => twinkle(spot(w), e, "#ffe08a", { age: -between(.4, .8), size: e * between(.3, .5) })); },
+    coin: (w, e, o) => mote({ ...spot(w), vx: any(e * 2.2), vy: -e * between(1.4, 3), fall: e * 8, life: between(.8, 1.2), size: e * between(.17, .28), rot: any(.5), tumble: between(9, 18), img: sprite("coin", "#ffc93a"), fadeIn: .04, ...o }),
+    bill: (w, e, o) => { const at = around(w, .5); flutter({ x: at.x, y: at.y - e * .7 }, e, "bill", ["#2fb574", "#56cf8e", "#1f9a5e"], { size: e * between(.4, .62), life: between(1.6, 2.6), vy: e * between(.4, .75), front: Math.random() < .5, a: .95, ...o }); },
+    live: (w, dt) => { every(w, 0, .9, dt, e => THEMES.money.bill(w, e)); every(w, 1, .5, dt, e => THEMES.money.coin(w, e)); every(w, 2, 1.1, dt, e => twinkle(spot(w), e, "#ffe08a")); },
+    go: { ms: 680, to: p => [{ opacity: 1, transform: p, filter: CLEAN, easing: "ease-out" }, { opacity: 1, transform: `${p} translateY(.1em) scale(1.08, .86)`, offset: .28, easing: "cubic-bezier(.6, 0, .9, .5)" }, { opacity: 1, offset: .5 }, { opacity: 0, transform: `${p} translateY(-1.5em) scale(.7) rotate(${any(12).toFixed(0)}deg)`, filter: "brightness(1.2) blur(4px)" }],
+      burst: (w, o) => { burst(w, 15, e => THEMES.money.bill(w, e, { ...spot(w), age: -(o.delay / 1000 + between(.15, .35)), vx: any(e * 3.2), vy: -e * between(1.4, 3.4), fall: e * 3.4, drag: .9, life: between(.9, 1.5) })); burst(w, 10, e => THEMES.money.coin(w, e, { age: -(o.delay / 1000 + between(.15, .35)), vy: -e * between(2, 4) })); } },
+  },
+  ocean: {
+    come: { lead: 200, ms: 980, to: p => { const [from, to] = wash(); return [{ opacity: 1, clipPath: from, transform: `${p} translate(-.3em, .16em) rotate(-4deg)`, filter: "brightness(1.5) blur(0px)", easing: "cubic-bezier(.3, .1, .3, 1)" }, { clipPath: to, transform: `${p} translate(.05em, -.08em) rotate(2deg)`, offset: .62, easing: "ease-in-out" }, { opacity: 1, clipPath: to, transform: `${p} translate(0, 0) rotate(0deg)`, filter: CLEAN }]; } },
+    born: w => {
+      const e = emOf(w);
+      burst(w, 34, () => { const d = oneOf(dots(w)), at = spot(w, d); mote({ ...at, age: -Math.max(0, .06 + (d[0] + .5) * .5), vx: e * between(.2, 1.9), vy: -e * between(.6, 2.6), fall: e * 7, life: between(.35, .7), size: e * between(.05, .14), img: sprite("dot", oneOf(["#ffffff", "#c8f6ff", "#58dcff"])) }); });
+      for (const back of [true, false]) mote({ life: 1e6, front: !back, keep: () => stays(w), draw: (c, m) => {
+        const at = spot(w, [0, 0]), half = w.geo.w / 2 + e * .7, base = at.y + e * (back ? .16 : .3), deep = at.y + w.geo.h * .5 + e * .32, show = (m.bye ?? Math.min(1, m.age / .7)), t = m.age * (back ? 1.5 : -2.1), wave = x => base + e * (Math.sin(x / e * 2.1 + t) * .085 + Math.sin(x / e * 4.3 + t * 1.6) * .035);
+        const top = base - e * .14, g = c.createLinearGradient(0, top, 0, deep), rgbOf = back ? "10 88 190" : "70 200 255"; g.addColorStop(0, `rgb(${rgbOf} / ${back ? .7 : .34})`); g.addColorStop(.45, `rgb(${rgbOf} / ${back ? .42 : .2})`); g.addColorStop(1, `rgb(${rgbOf} / 0)`);
+        c.fillStyle = g; const strips = 100, wide = half * 2 / strips;
+        for (let k = 0; k < strips; k++) { const x = -half + wide * k, fit = Math.min(1, 1700 / innerWidth), l = Math.round((at.x + x) * fit) / fit, r = Math.round((at.x + x + wide) * fit) / fit, q = Math.abs(x + wide / 2) / half; const z = Math.min(1, (1 - q) * 2.2); c.globalAlpha = show * z * z * (3 - 2 * z); c.beginPath(); c.moveTo(l, wave(x)); c.lineTo(r, wave(x + wide)); c.lineTo(r, deep); c.lineTo(l, deep); c.fill(); }
+        c.globalAlpha = show;
+        const f = c.createLinearGradient(at.x - half, 0, at.x + half, 0); f.addColorStop(0, "rgb(235 252 255 / 0)"); f.addColorStop(.25, `rgb(235 252 255 / ${back ? .4 : .85})`); f.addColorStop(.75, `rgb(235 252 255 / ${back ? .4 : .85})`); f.addColorStop(1, "rgb(235 252 255 / 0)");
+        c.strokeStyle = f; c.lineWidth = Math.max(1, e * .022); c.beginPath(); for (let k = 0; k <= 48; k++) { const x = -half + half * 2 * k / 48; c.lineTo(at.x + x, wave(x)); } c.stroke();
+      } });
+    },
+    live: (w, dt) => {
+      every(w, 0, 1.6, dt, e => mote({ ...low(w), vy: -e * between(.25, .6), sway: e * .35, life: between(.8, 1.5), size: e * between(.05, .15), img: sprite("bubble", "#c8f6ff") }));
+      every(w, 1, 1.3, dt, e => { const at = spot(w, [any(.5), 0]); mote({ x: at.x, y: at.y + e * .28, vx: any(e * .8), vy: -e * between(.7, 1.5), fall: e * 5, life: between(.35, .6), size: e * between(.04, .09), img: sprite("dot", oneOf(["#ffffff", "#c8f6ff"])) }); });
+      every(w, 2, .1, dt, e => { const at = spot(w, [any(.4), 0]), s = Math.random() < .5 ? -1 : 1; mote({ x: at.x, y: at.y + e * .35, vx: s * e * 1.25, vy: -e * 3, fall: e * 5.4, life: 1.1, size: e * between(.34, .5), rot: 0, draw: (c, m, k) => { const z = m.size, fade = Math.min(1, k / .12) * Math.min(1, (1 - k) / .15); c.save(); c.globalAlpha = fade; c.translate(m.x, m.y); c.scale(-s, 1); c.rotate(-Math.atan2(m.vy, Math.abs(m.vx))); c.drawImage(sprite("fish", "#ff9d5c"), -z / 2, -z / 2, z, z); c.restore(); } }); });
+    },
+    go: { ms: 860, to: p => [{ opacity: 1, clipPath: "inset(-.8em -.6em -.8em -.6em)", transform: `${p} translateY(0) rotate(0deg)`, filter: CLEAN, easing: "ease-in-out" }, { opacity: 1, clipPath: "inset(-.8em -.6em -.25em -.6em)", transform: `${p} translateY(-.07em) rotate(2deg)`, offset: .25, easing: "cubic-bezier(.5, 0, .8, .6)" }, { opacity: 1, offset: .75 }, { opacity: 0, clipPath: "inset(-.8em -.6em 1em -.6em)", transform: `${p} translateY(1.05em) rotate(-5deg)`, filter: "brightness(.75) blur(1px)" }],
+      burst: (w, o) => { burst(w, 20, e => { const at = low(w); mote({ ...at, age: -(o.delay / 1000 + between(.15, .55)), vy: -e * between(.5, 1.3), sway: e * .5, life: between(.5, 1), size: e * between(.06, .2), img: sprite("bubble", "#c8f6ff") }); }); burst(w, 16, e => mote({ ...low(w), age: -(o.delay / 1000 + between(.2, .5)), vx: any(e * 1.8), vy: -e * between(1, 2.6), fall: e * 7, life: between(.4, .7), size: e * between(.04, .11), img: sprite("dot", oneOf(["#ffffff", "#58dcff"])) })); } },
+  },
+  speed: {
+    come: { lead: 170, ms: 640, to: p => [{ opacity: 0, transform: `${p} translateX(-8em) skewX(-36deg)`, filter: "brightness(1.6) blur(9px)", easing: "cubic-bezier(.1, .7, .3, 1)" }, { opacity: 1, offset: .14 }, { transform: `${p} translateX(.42em) skewX(18deg)`, filter: "brightness(1.2) blur(0px)", offset: .52, easing: "ease-in-out" }, { transform: `${p} translateX(-.1em) skewX(-6deg)`, offset: .77, easing: "ease-in-out" }, { opacity: 1, transform: `${p} translateX(0) skewX(0deg)`, filter: CLEAN }] },
+    born: w => { burst(w, 14, e => streak(w, e, { vx: e * between(12, 22), x: spot(w, [-.5, 0]).x - e * between(1, 5) })); burst(w, 9, e => THEMES.speed.smoke(w, e, { age: -between(.18, .45) })); burst(w, 12, e => THEMES.speed.spark(w, e, { age: -between(.2, .4) })); },
+    smoke: (w, e, o) => { const at = spot(w, [between(-.52, -.1), .42]); puff(at, e, oneOf(["#d9d9e0", "#b9bac4"]), { vx: -e * between(.6, 1.7), vy: -e * between(.05, .35), life: between(.9, 1.6), size: e * between(.4, .8), grow: 1.5, a: .5, ...o }); },
+    spark: (w, e, o) => mote({ ...spot(w, [any(.5), .4]), vx: -e * between(1.5, 4.5), vy: -e * between(.3, 1.6), fall: e * 6, life: between(.25, .5), size: e * between(.05, .11), img: sprite("ember", oneOf(["#ffd257", "#ff8a2a"])), add: true, ...o }),
+    live: (w, dt) => { every(w, 0, 6, dt, e => streak(w, e)); every(w, 1, 1.3, dt, e => THEMES.speed.smoke(w, e)); every(w, 2, 1.7, dt, e => THEMES.speed.spark(w, e)); },
+    go: { ms: 620, to: p => [{ opacity: 1, transform: `${p} translateX(0) skewX(0deg)`, filter: CLEAN, easing: "ease-in-out" }, { opacity: 1, transform: `${p} translateX(-.42em) skewX(13deg)`, offset: .38, easing: "cubic-bezier(.7, 0, .9, .4)" }, { opacity: 1, offset: .75 }, { opacity: 0, transform: `${p} translateX(9em) skewX(-38deg)`, filter: "brightness(1.6) blur(8px)" }],
+      burst: (w, o) => { const at = (o.delay + o.duration * .4) / 1000; burst(w, 14, e => THEMES.speed.smoke(w, e, { age: -at - between(-.15, .1), vx: -e * between(.3, 1.4) })); burst(w, 14, e => streak(w, e, { age: -at - between(.05, .2), vx: e * between(12, 24) })); burst(w, 12, e => THEMES.speed.spark(w, e, { age: -at })); } },
+  },
+  mind: {
+    come: { lead: 250, ms: 1200, to: p => [{ opacity: 0, transform: `${p} scale(1.24)`, filter: "brightness(1.7) blur(15px)", easing: "cubic-bezier(.2, .6, .2, 1)" }, { opacity: .8, filter: "brightness(1.4) blur(4px)", offset: .5 }, { opacity: 1, transform: `${p} scale(.985)`, filter: CLEAN, offset: .8, easing: "ease-in-out" }, { opacity: 1, transform: `${p} scale(1)`, filter: CLEAN }] },
+    born: w => {
+      const e = emOf(w), nodes = Array.from({ length: 11 }, (_, k) => [-.58 + 1.16 * k / 10 + any(.04), (k % 2 ? 1 : -1) * between(.3, .82), Math.random() * TAU]), links = nodes.flatMap((a, i) => nodes.map((b, k) => [i, k]).filter(([i, k]) => k > i && k - i <= 2 + (Math.random() < .3))), signs = ["dots", "?", "dots", "!"];
+      burst(w, 20, () => { const to = spot(w), a = Math.random() * TAU, far = e * between(.7, 1.8), life = between(.45, .8); mote({ x: to.x + Math.cos(a) * far, y: to.y + Math.sin(a) * far, vx: -Math.cos(a) * far / life, vy: -Math.sin(a) * far / life, life, size: e * between(.05, .12), img: sprite("ember", oneOf(["#ffd9c2", "#d9b8ff", "#9fb4ff"])), add: true }); });
+      mote({ life: 1e6, front: false, add: true, keep: () => stays(w), draw: (c, m) => {
+        const at = nodes.map(([x, y, s]) => spot(w, [x + Math.sin(m.age * .7 + s) * .012, y + Math.cos(m.age * .9 + s) * .06])), show = m.bye ?? Math.min(1, m.age / .9);
+        c.lineWidth = Math.max(.8, e * .012); c.strokeStyle = "#c9b6ff";
+        links.forEach(([a, b], n) => { c.globalAlpha = .34 * show; c.beginPath(); c.moveTo(at[a].x, at[a].y); c.lineTo(at[b].x, at[b].y); c.stroke(); const k = (m.age * .75 + n * .37) % 2.4; if (k < 1) { const r = e * .085; c.globalAlpha = Math.sin(Math.PI * k) * show; c.drawImage(sprite("ember", n % 2 ? "#ffb8a6" : "#9fb4ff"), at[a].x + (at[b].x - at[a].x) * k - r, at[a].y + (at[b].y - at[a].y) * k - r, r * 2, r * 2); } });
+        at.forEach((q, n) => { const r = e * (.06 + .02 * Math.sin(m.age * 3 + n)); c.globalAlpha = .9 * show; c.drawImage(sprite("glow", n % 2 ? "#ffd9c2" : "#c9b6ff"), q.x - r, q.y - r, r * 2, r * 2); });
+      } });
+      mote({ life: 1e6, age: -.55, keep: () => stays(w), draw: (c, m) => {
+        const at = spot(w, [.44, -.42]), show = m.bye ?? 1, bob = Math.sin(m.age * 1.8) * e * .03, r = e * .19, x = at.x + e * .44, y = at.y - e * .4 + bob, pop = k => Math.min(1, Math.max(0, (m.age - k * .14) / .22)) * show;
+        c.fillStyle = "#fff6ee";
+        [[.03, -.04, .035], [.14, -.14, .055]].forEach(([dx, dy, q], k) => { c.globalAlpha = .92 * pop(k); c.beginPath(); c.arc(at.x + e * dx, at.y + e * dy + bob * .5, e * q * pop(k), 0, TAU); c.fill(); });
+        const z = pop(2.2); if (!z) return;
+        c.globalAlpha = .94 * z; c.beginPath(); for (const [dx, dy, q] of [[-.85, .1, .72], [-.25, -.42, .85], [.5, -.28, .8], [.95, .18, .66], [.2, .32, .85], [-.45, .32, .7]]) { c.moveTo(x + dx * r * z + q * r * z, y + dy * r * z); c.arc(x + dx * r * z, y + dy * r * z, q * r * z, 0, TAU); } c.fill();
+        const turn = m.age / 1.7, sign = signs[Math.floor(turn) % signs.length], k = turn % 1; c.fillStyle = "#6f5a9c"; c.globalAlpha = z * Math.min(1, k / .15, (1 - k) / .15);
+        if (sign === "dots") for (let n = 0; n < 3; n++) { c.beginPath(); c.arc(x + (n - 1) * r * .52, y - Math.max(0, Math.sin(k * 9 - n * .9)) * r * .25, r * .16, 0, TAU); c.fill(); }
+        else c.drawImage(sprite("text:" + sign, "#6f5a9c"), x - r * .8, y - r * .85, r * 1.6, r * 1.6);
+      } });
+    },
+    live: (w, dt) => { every(w, 0, .55, dt, e => mote({ ...high(w), vy: -e * between(.25, .55), sway: e * .6, life: between(1.3, 2.2), size: e * between(.14, .26), rot: any(.35), swell: true, a: .8, img: sprite("text:?", oneOf(["#ffd9c2", "#d9b8ff", "#9fb4ff"])) })); every(w, 1, 1.4, dt, e => twinkle(around(w), e, oneOf(["#ffe3d2", "#dcc8ff"]), { size: e * between(.06, .18) })); },
+    go: { ms: 860, to: p => [{ opacity: 1, transform: `${p} translateY(0) scale(1)`, filter: CLEAN, easing: "ease-in" }, { opacity: .85, transform: `${p} translateY(-.06em) scale(1.04)`, filter: "brightness(1.2) blur(2px)", offset: .4 }, { opacity: 0, transform: `${p} translateY(-.55em) scale(1.2)`, filter: "brightness(1.6) blur(14px)" }],
+      burst: (w, o) => { burst(w, 20, e => mote({ ...spot(w), age: -(o.delay / 1000 + between(.1, .4)), vy: -e * between(.5, 1.3), sway: e * .8, life: between(.6, 1.1), size: e * between(.06, .2), swell: true, img: sprite("dot", oneOf(["#fff3e4", "#ffd9c2", "#d9b8ff"])), a: .8 })); burst(w, 4, e => mote({ ...high(w), age: -(o.delay / 1000 + between(.1, .35)), vy: -e * between(.7, 1.2), life: between(.7, 1.1), size: e * between(.2, .34), rot: any(.4), swell: true, img: sprite("text:?", "#d9b8ff") })); } },
+  },
+  rin: singer("orange", ["#ffb31a", "#fff0a8", "#ff9a1f"], { lead: 140, ms: 720, to: p => MOVES.jelly.to(p) }, p => LEAVES.scatter.to(p)),
+  len: singer("banana", ["#ffe24a", "#fffbd0", "#ffd93a"], { lead: 130, ms: 900, to: p => MOVES.swing.to(p) }, p => LEAVES.fall.to(p)),
+  luka: singer("fish", ["#ff9ec4", "#ffe0ee", "#8fb7d8"], { lead: 190, ms: 900, to: p => [{ opacity: 0, transform: `${p} translate(-1.3em, .3em) rotate(-9deg)`, filter: "brightness(1.3) blur(7px)", easing: "cubic-bezier(.2, .7, .2, 1)" }, { opacity: 1, offset: .35 }, { transform: `${p} translate(.08em, -.1em) rotate(3deg)`, filter: CLEAN, offset: .65, easing: "ease-in-out" }, { opacity: 1, transform: `${p} translate(0, 0) rotate(0deg)`, filter: CLEAN }] }, p => ends(p, "translate(1.4em, -.4em) rotate(10deg)", 6), { size: [.3, .48] }),
+  kaito: singer("cone", ["#5f97ff", "#cfe2ff", "#8fc4ff"], { lead: 200, ms: 860, to: p => MOVES.focus.to(p) }, p => LEAVES.melt.to(p), { size: [.28, .44] }),
+  gumi: singer("carrot", ["#7be04a", "#eaff9a", "#ff8a2a"], { lead: 170, ms: 760, to: p => [{ opacity: 0, transform: `${p} translateY(1em) scale(.7, .3)`, easing: "cubic-bezier(.2, .8, .3, 1)" }, { opacity: 1, offset: .12 }, { transform: `${p} translateY(-.4em) scale(.92, 1.2)`, offset: .45, easing: "ease-in-out" }, { transform: `${p} translateY(.06em) scale(1.08, .88)`, offset: .72, easing: "ease-in-out" }, { opacity: 1, transform: `${p} translateY(0) scale(1)` }] }, p => LEAVES.sink.to(p), { size: [.28, .44] }),
+  neru: singer("phone", ["#ffd21f", "#fff6b8", "#ffd21f"], { lead: 120, ms: 680, to: p => [0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => ({ opacity: n ? 1 : 0, transform: `${p} translateX(${n === 8 ? 0 : (n % 2 ? .09 : -.09)}em) rotate(${n === 8 ? 0 : (n % 2 ? 2.5 : -2.5)}deg) scale(${n ? 1 : .6})`, offset: n / 8 })) }, p => LEAVES.flip.to(p), { size: [.26, .4] }),
+  meiko: singer("cup", ["#f0544c", "#ffc2b4", "#e2403a"], { lead: 170, ms: 480, to: p => MOVES.slam.to(p) }, p => LEAVES.past.to(p)),
   storm: {
     come: { lead: 110, ms: 560, to: p => [{ opacity: 1, transform: p, filter: "brightness(7) blur(3px)", easing: "steps(1)" }, { opacity: .15, filter: "brightness(1) blur(0px)", offset: .12, easing: "steps(1)" }, { opacity: 1, transform: `${p} translate(.05em, -.03em)`, filter: "brightness(5) blur(1px)", offset: .22, easing: "steps(1)" }, { opacity: .35, transform: p, filter: "brightness(1) blur(0px)", offset: .36, easing: "steps(1)" }, { opacity: 1, filter: "brightness(3.4) blur(0px)", offset: .46 }, { opacity: 1, transform: p, filter: CLEAN }] },
     born: w => { bolt(w, 3); setTimeout(() => w.el.isConnected && bolt(w), 130); },
@@ -1718,6 +1943,7 @@ function fonts() {
     }
     return f;
   }), ways("appear", WAYS, T.appear, T.ways), ways("leave", OUTS, T.leave, T.outs), ways("fx", FXS, T.fx, T.fxs));
+  const edit = document.createElement("button"); edit.type = "button"; edit.className = "edit"; edit.textContent = T.mine || "Edit my words"; edit.title = T.mineHow || ""; edit.onclick = () => say("words"); $("fonts").lastElementChild.append(edit);
   tabs();
 }
 let tab = 0;
@@ -1863,6 +2089,7 @@ function came(m) {
 }
 function hear(m) {
   if (m.close) return quit();
+  if ("mine" in m) { ownWords(m.mine || ""); if (line >= 0) line = -2; return; }
   if (guess && !m.guess && "key" in m && !came(m)) return;
   if ("covered" in m) {
     const was = idle;

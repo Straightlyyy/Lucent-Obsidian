@@ -2,7 +2,7 @@
 
 An unofficial mod of [Lucent Obsidian](https://github.com/Ayoub-Yone/Lucent-Obsidian) by Ayoub-Yone, the glass bar that replaces the Windows taskbar. It is based on version 3.0.36 and adds a Dynamic Island, livelier lyrics and a few taskbar fixes.
 
-![Lyrics that burn, bleed, freeze and shatter](docs/mod-effects.gif)
+![Lyrics with a galaxy, poison, racing cars, thoughts, waves and ghosts](docs/mod-effects.gif)
 
 ### [Download the mod](https://github.com/Straightlyyy/Lucent-Obsidian/releases/latest)
 
@@ -16,7 +16,9 @@ The mod is not signed, so Windows may warn about an unknown publisher: click **M
 
 **Lyrics in Stage**
 
-- More than 6,000 words in 10 languages light up in the theme or colour of what they say: fire burns, ice freezes, blood drips, dreams get stars and an orbiting planet.
+- More than 7,700 words in 10 languages light up in the theme or colour of what they say: fire burns, ice freezes, blood drips, dreams get a spinning galaxy.
+- 20 word themes, including ocean, money, ghosts, poison, thoughts, glitch and fast cars, plus Miku, Teto, Rin, Len, Luka, Kaito, Gumi, Neru and Meiko.
+- Your own word list: open the **Themed words** tab in Stage and press **Edit my words**.
 - Every theme has its own entrance, live effect and exit.
 - 17 ways for words to appear and 15 ways to leave, or a different one on every line. Pick them in Stage with the **Aa** button.
 - Japanese, Chinese and Korean lyrics come in word by word, with a button that shows them romanized.

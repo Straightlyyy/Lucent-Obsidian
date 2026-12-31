@@ -147,6 +147,7 @@ struct Stage {
     /// The wallpaper: windows hide it, and since when no song plays.
     covered: bool,
     quiet: Option<Instant>,
+    mine: Option<std::time::SystemTime>,
 }
 
 thread_local! {
@@ -154,6 +155,44 @@ thread_local! {
     static IS_WALL: Cell<bool> = const { Cell::new(false) };
     static STAGE: RefCell<Option<Stage>> = const { RefCell::new(None) };
 }
+
+fn own_words() -> std::path::PathBuf {
+    let file = lucent_core::storage::db::data_dir().join("words.txt");
+    if !file.exists() {
+        let _ = std::fs::write(&file, WORDS_HOW.replace('\n', "\r\n"));
+    }
+    file
+}
+
+fn read_words(bytes: &[u8]) -> String {
+    match bytes {
+        [0xFF, 0xFE, rest @ ..] => String::from_utf16_lossy(&rest.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect::<Vec<_>>()),
+        [0xEF, 0xBB, 0xBF, rest @ ..] => String::from_utf8_lossy(rest).into_owned(),
+        _ => String::from_utf8_lossy(bytes).into_owned(),
+    }
+}
+
+const WORDS_HOW: &str = "; Your own words for the lyrics in Lucent Stage.
+; Save this file and they work right away, even while a song is playing.
+;
+; Write a theme, then = , then your words with commas between them:
+;   fire = spicy, too hot
+;   teto = pearto, baguette
+;
+; A * at the end matches every ending: drift* finds drift, drifting and drifted.
+; You can use a colour instead of a theme:
+;   #ff66cc = barbie
+;   turquoise = mermaid
+; off keeps words plain:
+;   off = baby
+;
+; Themes: fire, blood, love, rain, ocean, ice, gold, money, sun, night, dream, thoughts,
+;   nature, poison, ghost, glitch, storm, speed, party, strong,
+;   miku, teto, rin, len, luka, kaito, gumi, neru, meiko
+;
+; Lines that start with ; are ignored. Add yours below.
+
+";
 
 fn text(e: impl std::fmt::Display) -> String {
     e.to_string()
@@ -215,6 +254,7 @@ unsafe fn run(host: HostRef, rt: tokio::runtime::Handle, lang: Lang) -> Result<(
                 history: None,
                 asked: String::new(),
                 waiting: (String::new(), Instant::now()),
+                mine: None,
                 queued: (String::new(), Instant::now()),
                 hwnd,
                 covered: false,
@@ -455,6 +495,7 @@ fn command(hwnd: HWND, said: &str) {
                 if next { media_smtc::send(MediaCommand::Next) } else { Ok(()) }
             })
         }
+        "words" => Box::new(|| apps_enum::shell_open("notepad.exe", Some(&format!("\"{}\"", own_words().display())))),
         "shuffle" => Box::new(|| media_smtc::switch(true)),
         "repeat" => Box::new(|| media_smtc::switch(false)),
         "skip" => {
@@ -702,6 +743,15 @@ impl Stage {
         if self.shown.is_none() {
             self.tell(&json!({ "setup": self.words() }));
         }
+        if self.shown.is_none() || self.ticks % (SLOW * 5) == 1 {
+            let file = own_words();
+            let at = std::fs::metadata(&file).ok().filter(|f| f.len() < 1 << 18).and_then(|f| f.modified().ok());
+            if at != self.mine {
+                self.mine = at;
+                let own = at.and_then(|_| std::fs::read(&file).ok()).map(|b| read_words(&b)).unwrap_or_default();
+                self.tell(&json!({ "mine": own }));
+            }
+        }
         let m = media_smtc::latest();
         if m.status == "Playing" && !IS_WALL.get() {
             // A video is on: the screen does not go to sleep.
@@ -839,6 +889,8 @@ impl Stage {
                 "colour": bi(lang, "Couleurs seules", "Colours only"),
                 "off": bi(lang, "Aucun", "Off"),
             },
+            "mine": bi(lang, "Modifier mes mots", "Edit my words"),
+            "mineHow": bi(lang, "Vos mots, avec le thème ou la couleur de votre choix", "Your own words, in any theme or colour you like"),
             "clock": ui(lang, "widget.clock.name"),
             "glass": bi(lang, "Verre", "Glass"),
             "grab": bi(lang, "Glisser pour déplacer, tirer le coin pour étirer, double-clic pour remettre en place", "Drag to move, pull the corner to stretch, double-click to put back"),
