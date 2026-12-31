@@ -14,7 +14,7 @@ use lucent_core::win32::games;
 use lucent_core::win32::like;
 use lucent_core::win32::media_smtc::{self, MediaCommand};
 use lucent_core::win32::power::{self, PowerAction};
-use lucent_core::win32::{app_search, apps_enum, audio, bluetooth, brightness, clipboard, desktops, microphone, notifications, recent, telemetry, tray_icons, usb, wifi, working_set};
+use lucent_core::win32::{app_search, apps_enum, audio, bluetooth, brightness, call, clipboard, desktops, microphone, notifications, recent, telemetry, tray_icons, usb, wifi, working_set};
 use serde::Serialize;
 use serde_json::Value;
 
@@ -99,6 +99,7 @@ pub enum Act {
     /// Windows' Task View, to drag a window to another desktop.
     TaskView,
     MicMute(bool),
+    HangUp(String),
     /// Refetch one provider now.
     Refresh(String),
     /// A provider's « Set up » tile: open Settings on the row that configures it (answered as `open:setup`).
@@ -293,6 +294,7 @@ fn poll_of(need: Need) -> Option<(&'static str, Option<Duration>)> {
         Need::Mic => ("mic", Some(s(1))),
         // One check asks every microphone for its sessions (~10 ms): a call shows within 3 s, then `Need::Mic` follows it.
         Need::MicCall => ("mic", Some(s(3))),
+        Need::Call => ("call", Some(s(1))),
         Need::TopProcesses => ("top", Some(s(3))),
         Need::Details => ("details", Some(s(2))),
         Need::Desktops => ("desktops", Some(s(1))),
@@ -325,6 +327,7 @@ fn fetch(need: Need, host: &HostRef, tx: &Sender<Msg>) -> Value {
         Need::Audio => value(&audio::latest()),
         Need::Brightness => value(&brightness::list()),
         Need::Mic | Need::MicCall => value(&microphone::state()),
+        Need::Call => value(&call::state()),
         Need::TopProcesses => value(&telemetry::top_processes(6)),
         Need::Details => value(&telemetry::details()),
         Need::Desktops => value(&desktops::list()),
@@ -778,6 +781,16 @@ fn run(act: Act, host: &HostRef, rt: &tokio::runtime::Handle, poller: &Poller) {
             Ok(s) => emit("mic", value(&s)),
             Err(e) => report("microphone", Err(e)),
         },
+        Act::HangUp(app) => {
+            let (host, poller) = (host.clone(), poller.clone());
+            slow("hang-up", move || {
+                if !call::hang_up(&app).unwrap_or(false) {
+                    host.emit("call:note", serde_json::json!({ "app": app, "at": chrono::Local::now().timestamp_millis() }));
+                    report("show the call", apps_enum::show_player(&app));
+                }
+                poller.now(Need::Call);
+            })
+        }
         Act::ClipPaste(id) => report("paste", clipboard::paste(id).map(drop)),
         Act::ClipPin(id, p) => emit("clipboard:changed", value(&clipboard::set_pinned(id, p))),
         Act::DeskWidget(id) => emit("desk:toggle", Value::String(id)),

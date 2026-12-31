@@ -4033,7 +4033,7 @@ mod tests {
             }
         }
         // Raw text is the same in every language: names only (French settings showed up in all of them).
-        let names: Vec<&str> = AI_ACCOUNTS.iter().map(|a| a.0).chain(OTHER_ACCOUNTS.iter().map(|a| a.0)).chain(["Lucent Obsidian", "Wi-Fi", "Bluetooth"]).collect();
+        let names: Vec<&str> = AI_ACCOUNTS.iter().map(|a| a.0).chain(OTHER_ACCOUNTS.iter().map(|a| a.0)).chain(["Lucent Obsidian", "Wi-Fi", "Bluetooth", "Mod"]).collect();
         for l in tb.secs.iter().map(|s| s.title).chain(tb.rows.iter().map(|r| r.label)) {
             if let Label::Raw(text) = l {
                 assert!(names.contains(&text), "« {text} » is not translated");

@@ -24,6 +24,7 @@ mod chat;
 pub(crate) mod audio;
 pub mod brand;
 mod calendar;
+mod call;
 mod clipboard;
 mod clock;
 pub use clock::to_next_minute;
@@ -215,6 +216,7 @@ pub const KNOWN: &[(&str, &str)] = &[
     ("battery", "1x1"), ("device-battery", "2x1"), ("storage", "1x1"), ("hidden-tray", "auto"), ("usb", "auto"), ("brightness", "1x1"), ("volume", "1x1"),
     ("keyboard", "1x1"), ("clock", "1x1"), ("search", "2x1"), ("world-clocks", "3x1"), ("weather", "2x1"), ("prayer", "2x1"),
     ("recent", "2x1"), ("sun", "2x1"), ("folders", "2x1"), ("stopwatch", "1x1"), ("desktops", "2x1"), ("shelf", "1x1"), ("folder", "auto"), ("divider", "auto"), ("games", "2x1"), ("launcher", "1x1"), ("notifications", "1x1"), ("links", "1x1"), ("wifi", "1x1"), ("desk-widgets", "1x1"), ("trends", "2x1"),
+    ("call", "2x1"),
 ];
 
 /// The stored layout (`kv.layout`, JSON) as `sanitizeLayout` reads it: unknown widgets and repeated instances
@@ -279,6 +281,7 @@ pub enum Need {
     TrayPinned,
     /// The notch's: only whether an app started listening (see `watch_mic`).
     MicCall,
+    Call,
     /// Windows' notification center.
     Notifications,
     Recent,
@@ -336,7 +339,7 @@ pub fn opt<'a>(s: &'a Settings, instance: &str, key: &str) -> Option<&'a str> {
 
 /// Widgets with a « Paramètres du widget » panel (`DockWidget::options`).
 pub fn has_options(widget: &str) -> bool {
-    matches!(widget, "quick-toggles" | "cpu" | "ram" | "gpu" | "cpu-temp" | "storage" | "clock" | "ai-usage")
+    matches!(widget, "quick-toggles" | "cpu" | "ram" | "gpu" | "cpu-temp" | "storage" | "clock" | "ai-usage" | "call")
 }
 
 /// Width of the options panel.
@@ -407,6 +410,7 @@ pub fn make(id: &str) -> Option<Box<dyn DockWidget>> {
     system::make(id)
         .or_else(|| devices::make(id))
         .or_else(|| audio::make(id))
+        .or_else(|| call::make(id))
         .or_else(|| media::make(id))
         .or_else(|| clock::make(id))
         .or_else(|| search::make(id))
@@ -1028,6 +1032,7 @@ mod tests {
         provider("api_counter", json!({ "value": 98_765, "deltaToday": 3 }));
         provider("github", json!({ "notifications": 3, "weeks": [[1, 2, 3, 4, 5, 6, 7]] }));
         data.apply("screen-time", json!({ "totalSeconds": 12_300.0 }));
+        data.apply("call", json!({ "calls": [{ "app": "C:\\Discord.exe", "sound": "nobody.exe", "name": "Discord", "pid": 7, "since": chrono::Local::now().timestamp_millis() - 3_725_500, "deaf": false, "volume": 80 }], "muted": false }));
         data.apply("top", json!({ "cpu": [{ "name": "chrome", "percent": 12.0 }], "memory": [{ "name": "chrome", "bytes": 3.2e9 }] }));
         data.apply("telemetry:sample", json!({ "cpuPercent": 100.0, "ramUsedGb": 88.8, "diskFreeGb": 1888.8, "diskTotalGb": 2000.0, "keyboardLayout": "FRA", "networkType": "wifi" }));
         let r = [20.0, 20.0, SIDE_TILE, tile_height(&size)];
@@ -1036,7 +1041,7 @@ mod tests {
             ("weather", Some("-12")), ("gmail", None), ("youtube", None), ("stripe", Some("$")), ("leetcode", Some("321")), ("api-counter", None), ("github", Some("3")),
             ("screen-time", Some("3")), ("top-cpu", Some("12")), ("top-ram", Some("GB")), ("network", Some("↓")), ("todos", Some("0")), ("clipboard", Some("0")),
             ("notifications", Some("0")), ("pomodoro", Some("25:00")), ("stopwatch", Some("0:00")), ("world-clocks", Some(":")), ("ai-usage", None), ("calendar", None), ("notes", None), ("prayer", None), ("x", None), ("polar", None),
-            ("cpu", Some("100%")), ("ram", Some("88.8")), ("storage", Some("GB")), ("brightness", Some("–")), ("keyboard", Some("FRA")), ("quick-toggles", None), ("desktops", Some("1")),
+            ("cpu", Some("100%")), ("ram", Some("88.8")), ("storage", Some("GB")), ("brightness", Some("–")), ("keyboard", Some("FRA")), ("quick-toggles", None), ("desktops", Some("1")), ("call", Some("1:02:05")),
         ] {
             let cx = parts.cx(&data, id);
             let mut p = crate::ui::paint::Painter::new(1.0, (200.0, 200.0));
@@ -1070,7 +1075,7 @@ mod tests {
         let missing: Vec<&str> = KNOWN.iter().map(|&(id, _)| id).filter(|&id| id != "apps" && make(id).is_none()).collect();
         let allowed: Vec<&str> = if lucent_core::win32::power::has_battery() { Vec::new() } else { vec!["battery"] };
         assert_eq!(missing, allowed, "no native widget for {missing:?}");
-        assert_eq!(KNOWN.len(), 70, "the WebView registry has 55 widgets, plus the native folder, divider, device batteries, Gaming Hub, Games, Notifications, Lucent links, Wi-Fi, Desktop, Antigravity, AI Chat, Trending, AI Usage, MiniMax and Kimi widgets");
+        assert_eq!(KNOWN.len(), 71, "the WebView registry has 55 widgets, plus the native folder, divider, device batteries, Gaming Hub, Games, Notifications, Lucent links, Wi-Fi, Desktop, Antigravity, AI Chat, Trending, AI Usage, MiniMax and Kimi widgets");
     }
 
     #[test]

@@ -11,6 +11,7 @@ pub mod apps_enum;
 pub mod audio;
 pub mod bluetooth;
 pub mod brightness;
+pub mod call;
 pub mod clipboard;
 pub mod color_mode;
 pub mod desktop_icons;

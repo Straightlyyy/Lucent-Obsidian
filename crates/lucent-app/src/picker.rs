@@ -87,6 +87,7 @@ pub const CATALOG: &[Def] = &[
     Def { id: "cpu", name: "CPU", desc: "Processor load sparkline", category: "System", sizes: &["1x1", "2x1", "3x1"], keywords: "processor load" },
     Def { id: "ram", name: "Memory", desc: "RAM in use", category: "System", sizes: &["1x1", "2x1", "3x1"], keywords: "ram memory" },
     Def { id: "mic", name: "Microphone", desc: "Mute switch, live level and which app is listening", category: "System", sizes: &["1x1", "2x1"], keywords: "microphone micro mute sourdine couper call appel" },
+    Def { id: "call", name: "Call", desc: "Shows up during a Discord, Teams or browser call: time, mute, sound and hang up", category: "Media", sizes: &["1x1", "2x1"], keywords: "call phone voice discord teams zoom whatsapp meet microphone hang up appel anruf rozmowa llamada" },
     Def { id: "top-cpu", name: "Top CPU", desc: "The apps using the most processor right now", category: "System", sizes: &["2x1", "3x1"], keywords: "processes processus task manager gestionnaire" },
     Def { id: "top-ram", name: "Top RAM", desc: "The apps using the most memory right now", category: "System", sizes: &["2x1", "3x1"], keywords: "processes processus memory mémoire" },
     Def { id: "gpu", name: "GPU", desc: "Graphics load and video memory", category: "System", sizes: &["1x1", "2x1", "3x1"], keywords: "graphics vram video carte graphique" },
@@ -695,7 +696,7 @@ mod tests {
 
     #[test]
     fn the_catalog_matches_the_dock() {
-        assert_eq!(CATALOG.len(), 70);
+        assert_eq!(CATALOG.len(), 71);
         for d in CATALOG {
             assert!(CATEGORIES.contains(&d.category));
             assert!(crate::widgets::KNOWN.iter().any(|(id, _)| *id == d.id), "{} unknown to the dock", d.id);
@@ -754,7 +755,7 @@ mod tests {
         assert!(search("MÉTÉO", None, Lang::Fr, &none).iter().any(|d| d.id == "weather"));
         assert!(search("usage opus", None, Lang::En, &none).iter().all(|d| d.id == "claude"));
         assert!(search("", Some("AI"), Lang::En, &none).iter().all(|d| d.category == "AI"));
-        assert_eq!(search("", None, Lang::En, &none).len(), 70);
+        assert_eq!(search("", None, Lang::En, &none).len(), 71);
         assert!(!search("", None, Lang::En, &["weather".to_string()]).iter().any(|d| d.id == "weather"));
         // smartFilter: typos and synonyms, best first.
         assert_eq!(search("wether", None, Lang::En, &none).first().map(|d| d.id), Some("weather"));

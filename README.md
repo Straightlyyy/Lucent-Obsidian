@@ -1,7 +1,7 @@
 # Lucent Obsidian, modded
 `Would be nice if you clicked the star if you enjoy it ❤️`
 
-An unofficial mod by [Straightly](https://github.com/Straightlyyy) of [Lucent Obsidian](https://github.com/Ayoub-Yone/Lucent-Obsidian) by Ayoub-Yone, the glass bar that replaces the Windows taskbar. It is based on version 3.0.36 and adds a Dynamic Island, livelier lyrics and a few taskbar fixes.
+An unofficial mod by [Straightly](https://github.com/Straightlyyy) of [Lucent Obsidian](https://github.com/Ayoub-Yone/Lucent-Obsidian) by Ayoub-Yone, the glass bar that replaces the Windows taskbar. It is based on version 3.0.36 and adds a call widget, a Dynamic Island, livelier lyrics and a few taskbar fixes.
 
 ![Lyrics with a galaxy, poison, racing cars, thoughts, waves and ghosts](docs/mod-effects.webp)
 
@@ -29,6 +29,15 @@ From mod 2 on, the mod tells you when a new version is out and installs it for y
 - A 64-band equalizer plays when nobody is singing, and for songs without lyrics.
 - Your own `.lrc`, `.ttml`, `.srt` or `.vtt` files in `%APPDATA%\lucent-obsidian\lyrics` are used first.
 
+**Call widget**
+
+<img src="docs/mod-call.png" alt="The call widget: time, voice levels, volume, mute, sound, open, hang up, and the microphone and speakers in use" width="420">
+
+- Shows up on the bar when a call starts and leaves when it ends. Add it once with **Add Widgets**, then **Call**.
+- On the bar: the app, the time, a mute button and a hang up button. The app's icon glows while others talk, and scrolling changes the volume of the call only.
+- Click it for live levels for you and the others, a volume slider for the call, and your microphone and speakers.
+- Works with Discord and its clients, Teams, Zoom, Slack, WhatsApp, Telegram, Signal and calls in a browser.
+
 **Bar and taskbar**
 
 - A Dynamic Island style for the notch: a floating pill with its own size and gap.
@@ -40,6 +49,8 @@ From mod 2 on, the mod tells you when a new version is out and installs it for y
 ## Good to know about the mod
 
 - With lyrics on, it also asks QQ Music and the AMLL TTML database, on top of the services the original uses.
+- **Hang up** presses the hang up button inside the call app, like a screen reader would. If it can't find one (always the case in Zoom), it opens the app for you instead.
+- **Mic** in the call widget mutes the microphone for every app, so it stays muted after the call. The widget then stays on the bar until you unmute.
 - The equalizer reads the sound your PC is playing to draw the bars. Nothing is recorded or sent.
 - It asks this GitHub page for a new version when it starts and every 3 hours. Each download is checked against the SHA-256 that GitHub gives for it, but it is not signed. You can turn the check off in **Settings › About**.
 - Please do not report problems with the mod to the original project.

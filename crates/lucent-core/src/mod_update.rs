@@ -5,7 +5,7 @@ use serde_json::Value;
 
 use crate::updater::{self, CheckError, Release};
 
-pub const NUMBER: u32 = 2;
+pub const NUMBER: u32 = 3;
 pub const PAGE: &str = "https://github.com/Straightlyyy/Lucent-Obsidian";
 const FEED: &str = "https://api.github.com/repos/Straightlyyy/Lucent-Obsidian/releases/latest";
 const FILES: &str = "https://github.com/Straightlyyy/Lucent-Obsidian/releases/download/";
