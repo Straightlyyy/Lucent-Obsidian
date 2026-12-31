@@ -1093,6 +1093,8 @@ function galaxy() {
     c.globalAlpha = between(.25, 1) * (1 - far * .6); c.fillStyle = oneOf(["#ffffff", "#ffc4f5", "#b79bff", "#7fc4ff", "#ff8fe6"]);
     c.beginPath(); c.arc(x, y, Math.random() < .06 ? between(1.6, 2.8) : between(.6, 1.4), 0, TAU); c.fill();
   }
+  c.globalAlpha = 1; c.globalCompositeOperation = "destination-in";
+  const edge = c.createRadialGradient(0, 0, 0, 0, 0, 208); edge.addColorStop(.62, "#000"); edge.addColorStop(1, "rgb(0 0 0 / 0)"); c.fillStyle = edge; c.fillRect(-210, -210, 420, 420);
   return milky;
 }
 function constellation(w) {
@@ -1229,17 +1231,16 @@ const THEMES = {
       const way = Math.random() < .5 ? -1 : 1, lean = any(.22);
       mote({ life: 1e6, front: false, add: true, keep: () => stays(w), draw: (c, m) => { const e = emOf(w), at = spot(w, [0, 0]), wake = 1 - (1 - Math.min(1, m.age / 1.5)) ** 3, bye = m.bye ?? 1, r = (Math.min(w.geo.w, e * 5) * .5 + e * 1.05) * (.35 + .65 * wake) * (.55 + .45 * bye); c.save(); c.globalAlpha = wake * bye; c.translate(at.x, at.y); c.rotate(lean); c.scale(1, Math.min(.62, .36 + e * .4 / r)); c.rotate(way * (m.age * .22 + (1 - wake) * 3 + (1 - bye) * 2)); c.drawImage(galaxy(), -r, -r, r * 2, r * 2); c.restore(); } });
       constellation(w);
-      const far = Math.random() * TAU, back = Math.random() < .5 ? -1 : 1;
-      mote({ life: 1e6, keep: () => w.el.isConnected && !w.el.parentNode.classList.contains("gone"), draw: (c, m) => {
-        const e = emOf(w), at = spot(w, [0, 0]), a = far + m.age * .95 * back, deep = Math.sin(a), rx = w.geo.w * .5 + e * .42, ry = e * .42, tilt = -.13, x = Math.cos(a) * rx, y = deep * ry;
-        m.front = deep > 0;
-        const r = e * (.1 + .025 * deep), px = at.x + x * Math.cos(tilt) - y * Math.sin(tilt), py = at.y + x * Math.sin(tilt) + y * Math.cos(tilt), show = m.bye ?? Math.min(1, Math.max(0, (m.age - .45) / .6));
-        const g = c.createRadialGradient(px - r * .4, py - r * .4, r * .1, px, py, r);
-        g.addColorStop(0, "#ffe3fb"); g.addColorStop(.45, "#c58bff"); g.addColorStop(1, "#4a2a9c");
-        c.globalAlpha = Math.max(0, show); c.lineCap = "round"; c.lineWidth = r * .26; c.strokeStyle = "rgb(190 215 255 / .85)";
-        c.beginPath(); c.ellipse(px, py, r * 1.95, r * .55, -.42, Math.PI, TAU); c.stroke();
-        c.fillStyle = g; c.beginPath(); c.arc(px, py, r, 0, TAU); c.fill();
-        c.beginPath(); c.ellipse(px, py, r * 1.95, r * .55, -.42, 0, Math.PI); c.stroke();
+      const far = Math.random() * TAU, back = Math.random() < .5 ? -1 : 1, tones = ["#ffffff", "#ffc4f5", "#cdbcff", "#a9dcff", "#ff8fe6"];
+      const dust = Array.from({ length: 64 }, (_, k) => { const t = (k / 64) ** 1.25; return [t, any(.03 + .085 * t), any(.03 + .1 * t), between(.45, 1.25) * (1 - t * .72), oneOf(tones), Math.random() * TAU]; });
+      const veil = Array.from({ length: 16 }, (_, k) => [k / 16, oneOf(["#b79bff", "#ff8fe6", "#7fb4ff"])]);
+      const orbit = a => { const e = emOf(w), at = spot(w, [0, 0]), x = Math.cos(a) * (w.geo.w * .5 + e * .5), y = Math.sin(a) * e * .48; return [at.x + x * Math.cos(lean) - y * Math.sin(lean), at.y + x * Math.sin(lean) + y * Math.cos(lean), Math.sin(a)]; };
+      for (const near of [true, false]) mote({ life: 1e6, front: near, add: true, keep: () => stays(w), draw: (c, m) => {
+        const e = emOf(w), a = far + m.age * 1.15 * back, show = Math.max(0, Math.min(1, (m.age - .4) / .8)) * (m.bye ?? 1), long = 1.5 * Math.min(1, m.age / 2), on = (t, use) => { const q = orbit(a - t * long * back); if (q[2] > 0 === near) use(q[0], q[1], .8 + .28 * q[2]); };
+        const dab = (img, x, y, r, k) => { c.globalAlpha = Math.max(0, Math.min(1, k * show)); c.drawImage(img, x - r, y - r, r * 2, r * 2); };
+        for (const [t, col] of veil) on(t, (x, y, z) => dab(sprite("glow", col), x, y, e * (.24 - .13 * t) * z, .42 * (1 - t)));
+        for (const [t, dx, dy, r, col, beat] of dust) on(t, (x, y, z) => dab(sprite("ember", col), x + dx * e, y + dy * e, e * .066 * r * z, (1 - t * .85) * (.62 + .45 * Math.sin(m.age * 7 + beat))));
+        on(0, (x, y, z) => { dab(sprite("glow", "#d9c4ff"), x, y, e * .24 * z, .85); dab(sprite("star", "#efe6ff"), x, y, e * (.2 + .025 * Math.sin(m.age * 6)) * z, 1); });
       } });
     },
     cloud: (w, e, o) => mote({ ...around(w, .4), vx: any(e * .14), vy: any(e * .08), life: between(2.2, 3.6), size: e * between(1, 1.9), grow: .25, a: .3, fadeIn: .35, add: true, img: sprite("smoke", oneOf(["#7b3dff", "#c13dff", "#2f6bff", "#ff4fc8"])), front: false, ...o }),
@@ -1539,7 +1540,7 @@ function showLine(i) {
   getComputedStyle(words[0].el).transform; box.classList.remove("set");
 }
 const BANDS = 64, fresh64 = () => new Float32Array(BANDS), eqAim = fresh64(), eqShown = fresh64(), eqFloor = fresh64().fill(.3), eqRoof = fresh64().fill(.6);
-let known = false, waving = 0, eqAt = 0, struck = 0;
+let known = false, since = 0, waving = 0, eqAt = 0, struck = 0;
 function hush() {
   if (!lines.some(l => l[1].trim())) return;
   const out = [];
@@ -1552,7 +1553,8 @@ function hush() {
   lines = out;
 }
 function quiet(ms) {
-  if (!known || !on.words) return false;
+  if (!on.words) return false;
+  if (!known) return !!S.title && performance.now() - since > 3500;
   if (!lines.some(l => l[1].trim())) return true;
   if (lines[line]?.[1].trim()) return false;
   const from = line < 0 ? 0 : lines[line][0], to = starts[line + 1] ?? (S.durationMs || Infinity);
@@ -2183,7 +2185,7 @@ function hear(m) {
     $("list").setAttribute("aria-label", T.list); $("clock").title = T.grab || ""; stretch(...size); fonts(); clock();
   }
   if (m.state) {
-    if (m.key !== key) { if (!key.startsWith("guess ")) calm = performance.now() + 900; key = m.key; queue = ahead(m.state); lines = []; starts = []; known = false; mood = ""; clips = []; which = 0; held = null; $("like").ariaPressed = false; showLine(-1); startClip(); }
+    if (m.key !== key) { if (!key.startsWith("guess ")) calm = performance.now() + 900; key = m.key; queue = ahead(m.state); lines = []; starts = []; known = false; since = performance.now(); mood = ""; clips = []; which = 0; held = null; $("like").ariaPressed = false; showLine(-1); startClip(); }
     S = m.state;
   }
   if (m.cover) {

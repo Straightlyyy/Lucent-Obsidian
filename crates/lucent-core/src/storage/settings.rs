@@ -455,7 +455,7 @@ pub struct Settings {
     pub notch_force: bool,
     pub notch_battery: bool,
     pub notch_unread: bool,
-    pub update_checks: bool,
+    pub mod_updates: bool,
     /// « Mode Legacy »: the original Lucent look (Segoe UI, clear liquid glass at its first settings, bulge, medium bar).
     pub legacy_mode: bool,
     /// The look Legacy mode replaced, JSON (font, theme, size, glass), put back when it is turned off.
@@ -711,7 +711,7 @@ impl Default for Settings {
             notch_force: false,
             notch_battery: true,
             notch_unread: true,
-            update_checks: false,
+            mod_updates: true,
             legacy_mode: false,
             legacy_backup: String::new(),
             app_icons: std::collections::BTreeMap::new(),
@@ -1483,7 +1483,7 @@ mod tests {
     #[test]
     fn notch_bar_settings_default_and_clamp() {
         let s = Settings::parse(r#"{"schema":11}"#).0;
-        assert_eq!((s.notch_bars.as_str(), s.notch_bars_color.as_str(), s.island_gap, s.update_checks), ("beat", "album", 10.0, false));
+        assert_eq!((s.notch_bars.as_str(), s.notch_bars_color.as_str(), s.island_gap, s.mod_updates), ("beat", "album", 10.0, true));
         let s = Settings::parse(r#"{"schema":11,"notchBars":"x","notchBarsColor":"y","islandGap":99}"#).0;
         assert_eq!((s.notch_bars.as_str(), s.notch_bars_color.as_str(), s.island_gap), ("beat", "album", 24.0));
         let s = Settings::parse(r#"{"schema":11,"notchBars":"still","notchBarsColor":"accent","islandGap":4}"#).0;

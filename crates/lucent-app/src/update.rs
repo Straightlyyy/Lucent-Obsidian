@@ -8,6 +8,8 @@ use std::time::{Duration, Instant};
 
 use lucent_core::diagnostics;
 use lucent_core::host::HostRef;
+use lucent_core::i18n::{Lang, bi};
+use lucent_core::mod_update;
 use lucent_core::updater::{self, CheckError, Release};
 use parking_lot::Mutex;
 use serde_json::{Value, json};
@@ -23,19 +25,58 @@ pub fn set_auto(on: bool) {
     AUTO.store(on, Ordering::SeqCst);
 }
 
-/// Checks at start, then every 3 hours, until an update is found (then it waits for the user).
+static NOTICED: AtomicBool = AtomicBool::new(false);
+
+pub fn noticed() {
+    NOTICED.store(true, Ordering::SeqCst);
+}
+
 pub async fn watch(host: HostRef) {
-    loop {
-        if AUTO.load(Ordering::SeqCst) && FOUND.lock().is_none() {
-            check(host.clone()).await;
+    tokio::time::sleep(Duration::from_secs(8)).await;
+    let _ = tokio::task::spawn_blocking(mod_update::tidy).await;
+    for n in 0u32.. {
+        if AUTO.load(Ordering::SeqCst) {
+            if n % 36 == 0 && FOUND.lock().is_none() {
+                check(host.clone()).await;
+            }
+            let found = FOUND.lock().clone();
+            if let Some(rel) = found.filter(|_| !NOTICED.load(Ordering::SeqCst)) {
+                host.emit("update:notice", json!({ "release": rel }));
+            }
         }
-        tokio::time::sleep(Duration::from_secs(3 * 3600)).await;
+        tokio::time::sleep(Duration::from_secs(300)).await;
     }
+}
+
+const TOAST: &str = "mod-update";
+
+fn said(lang: Lang, kind: &str, title: &str, text: String) -> Value {
+    json!({ "id": TOAST, "kind": kind, "title": title, "subtitle": text, "durationMs": 20_000, "secondaryLabel": bi(lang, "Plus tard", "Later"), "secondaryAction": { "kind": "dismiss" } })
+}
+
+fn button(mut toast: Value, label: &str) -> Value {
+    toast["actionLabel"] = json!(label);
+    toast["action"] = json!({ "kind": "window", "label": TOAST });
+    toast
+}
+
+pub fn notice(lang: Lang, rel: &Value) -> Value {
+    let (version, notes) = (rel["version"].as_str().unwrap_or_default(), rel["notes"].as_str().unwrap_or_default());
+    let first = notes.lines().find_map(|l| l.strip_prefix("- ")).map(|l| format!(" · {l}")).unwrap_or_default();
+    button(said(lang, "system", bi(lang, "Mise à jour du mod disponible", "Mod update available"), format!("{version}{first}")), bi(lang, "Mettre à jour", "Update now"))
 }
 
 /// Download the found update and install it once verified.
 pub async fn update_now(host: HostRef) {
+    if BUSY.load(Ordering::SeqCst) || FOUND.lock().is_none() {
+        return;
+    }
+    noticed();
     INSTALL_WHEN_READY.store(true, Ordering::SeqCst);
+    let lang = Lang::parse(&host.settings().language);
+    let mut wait = said(lang, "system", bi(lang, "Téléchargement de la mise à jour", "Downloading the update"), bi(lang, "Lucent redémarre tout seul à la fin.", "Lucent restarts by itself when it is done.").into());
+    wait["secondaryLabel"] = Value::Null;
+    host.emit("toast", wait);
     download(host).await;
 }
 
@@ -56,7 +97,7 @@ pub async fn check(host: HostRef) {
         return;
     }
     host.emit("update", json!({ "state": "checking" }));
-    let r = updater::check(VERSION).await;
+    let r = mod_update::check(VERSION).await;
     if let Ok(Some(rel)) = &r {
         *FOUND.lock() = Some(rel.clone());
     }
@@ -73,14 +114,14 @@ pub async fn download(host: HostRef) {
         return;
     }
     let last = Mutex::new(Instant::now() - Duration::from_secs(1));
-    let r = updater::download(&rel, |got, total| {
+    let r = mod_update::download(&rel, |got, total| {
         // At most 10 repaints a second, and always the last chunk.
         let mut at = last.lock();
         if at.elapsed() >= Duration::from_millis(100) || Some(got) == total {
             *at = Instant::now();
             host.emit("update", json!({ "state": "downloading", "release": rel, "received": got, "total": total }));
         }
-    }, verify_signature)
+    })
     .await;
     let v = match r {
         Ok(path) if INSTALL_WHEN_READY.swap(false, Ordering::SeqCst) => {
@@ -91,7 +132,10 @@ pub async fn download(host: HostRef) {
         }
         Ok(path) => json!({ "state": "verified", "release": rel, "path": path }),
         Err(e) => {
-            INSTALL_WHEN_READY.store(false, Ordering::SeqCst);
+            if INSTALL_WHEN_READY.swap(false, Ordering::SeqCst) {
+                let lang = Lang::parse(&host.settings().language);
+                host.emit("toast", button(said(lang, "warning", bi(lang, "La mise à jour a échoué", "The update failed"), e.clone()), bi(lang, "Réessayer", "Try again")));
+            }
             diagnostics::note("updater", "error", &e);
             json!({ "state": "failed", "release": rel, "error": e })
         }
@@ -101,6 +145,7 @@ pub async fn download(host: HostRef) {
 }
 
 /// The minisign signature (base64 of the `.sig` file, as Tauri writes it) of `bytes` against `updater::PUBKEY`.
+#[allow(dead_code)]
 pub fn verify_signature(bytes: &[u8], signature_b64: &str) -> Result<(), String> {
     use base64::Engine;
     let b64 = |s: &str| -> Result<String, String> {
@@ -134,6 +179,15 @@ mod tests {
         let n = bytes.len() / 2;
         bytes[n] ^= 1;
         assert!(verify_signature(&bytes, &sig).is_err(), "a changed byte fails");
+    }
+
+    #[test]
+    fn the_notice_is_a_toast_with_its_button() {
+        let v = notice(Lang::En, &json!({ "version": "3.0.36 mod 3", "notes": "- New things\n- More" }));
+        let t: crate::toast::Toast = serde_json::from_value(v).unwrap();
+        assert_eq!((t.title.as_str(), t.subtitle.as_deref()), ("Mod update available", Some("3.0.36 mod 3 · New things")));
+        assert_eq!(t.action, Some(crate::toast::ToastAction::Window { label: TOAST.into() }));
+        assert_eq!(t.secondary_action, Some(crate::toast::ToastAction::Dismiss));
     }
 
     #[test]

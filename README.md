@@ -12,6 +12,8 @@ An unofficial mod of [Lucent Obsidian](https://github.com/Ayoub-Yone/Lucent-Obsi
 
 The mod is not signed, so Windows may warn about an unknown publisher: click **More info**, then **Run anyway**. To go back, double-click `Restore original.bat`. Installing an official Lucent update removes the mod.
 
+From mod 2 on, the mod tells you when a new version is out and installs it for you: press **Update now** in the notification, or open **Settings › About**.
+
 ## What the mod adds
 
 **Lyrics in Stage**
@@ -23,7 +25,7 @@ The mod is not signed, so Windows may warn about an unknown publisher: click **M
 - 17 ways for words to appear and 15 ways to leave, or a different one on every line. Pick them in Stage with the **Aa** button.
 - Japanese, Chinese and Korean lyrics come in word by word, with a button that shows them romanized.
 - Held notes stretch the word while it is sung.
-- A 64-band equalizer plays when nobody is singing.
+- A 64-band equalizer plays when nobody is singing, and for songs without lyrics.
 - Your own `.lrc`, `.ttml`, `.srt` or `.vtt` files in `%APPDATA%\lucent-obsidian\lyrics` are used first.
 
 **Bar and taskbar**
@@ -37,8 +39,8 @@ The mod is not signed, so Windows may warn about an unknown publisher: click **M
 
 - With lyrics on, it also asks QQ Music and the AMLL TTML database, on top of the services the original uses.
 - The equalizer reads the sound your PC is playing to draw the bars. Nothing is recorded or sent.
-- Automatic update checks are off by default.
-- Please report problems with the mod here, not to the original project.
+- It asks this GitHub page for a new version when it starts and every 3 hours. Each download is checked against the SHA-256 that GitHub gives for it, but it is not signed. You can turn the check off in **Settings › About**.
+- Please do not report problems with the mod to the original project.
 
 All credit for Lucent goes to [Ayoub-Yone](https://github.com/Ayoub-Yone). If you like it, support the original with the Ko-fi link below. The code is MIT licensed, like the original.
 

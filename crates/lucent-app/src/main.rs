@@ -4147,9 +4147,9 @@ impl App {
             overlay::set_notch_on_top(new.notch_on_top, new.notch_force);
             self.sync_notch_video();
         }
-        if new.update_checks != old.update_checks {
-            update::set_auto(new.update_checks);
-            if new.update_checks {
+        if new.mod_updates != old.mod_updates {
+            update::set_auto(new.mod_updates);
+            if new.mod_updates {
                 self.rt.spawn(update::check(self.host.clone()));
             }
         }
@@ -4826,7 +4826,7 @@ impl ApplicationHandler<UserEvent> for App {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         static UPDATES: std::sync::Once = std::sync::Once::new();
         UPDATES.call_once(|| {
-            update::set_auto(self.settings.update_checks);
+            update::set_auto(self.settings.mod_updates);
             overlay::set_notch_on_top(self.settings.notch_on_top, self.settings.notch_force);
             self.rt.spawn(update::watch(self.host.clone()));
             // Live notification-area icons; its window exists only while the taskbar is replaced.
@@ -5108,6 +5108,13 @@ impl ApplicationHandler<UserEvent> for App {
                     None => toast::Toast::new("power", "success", lucent_core::i18n::ui(self.lang, "power.cancelled"), None),
                 };
                 self.toast(event_loop, t);
+            }
+            UserEvent::Data(topic, v) if topic == "update:notice" => {
+                let clear = self.gaming.is_none() && self.bars.first().is_some_and(|b| !b.full) && self.toast_anchor().is_some();
+                if let (true, Ok(t)) = (clear, serde_json::from_value::<toast::Toast>(update::notice(self.lang, &v["release"]))) {
+                    update::noticed();
+                    self.toast(event_loop, t);
+                }
             }
             UserEvent::Data(topic, v) if topic == "update:install" => {
                 if let Some(path) = v.as_str() {
@@ -6415,7 +6422,7 @@ fn main() {
     if let Some(path) = install {
         // Taskbar restored by `quit`, windows gone: free the mutex so the new version can start, then hand over.
         drop(instance);
-        if let Err(e) = lucent_core::updater::launch_installer(&path) {
+        if let Err(e) = lucent_core::mod_update::install(&path) {
             lucent_core::win32::exit_log(&format!("lucent-obsidian: update installer failed to start: {e}"));
             // Smart App Control or an antivirus refused it: start this version again rather than leave no bar at all.
             if let Ok(exe) = std::env::current_exe() {

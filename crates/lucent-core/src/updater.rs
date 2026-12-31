@@ -74,7 +74,7 @@ pub fn newer(current: &str, latest: &str) -> bool {
 
 /// The client for the manifest and the download: a long overall timeout (the shared API client's 20 s would cut a
 /// slow download), a short connect timeout.
-fn client() -> Result<reqwest::Client, String> {
+pub(crate) fn client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
         .connect_timeout(Duration::from_secs(15))
         .timeout(Duration::from_secs(600))
@@ -141,6 +141,20 @@ pub async fn download(r: &Release, progress: impl Fn(u64, Option<u64>), signed: 
     let path = download_path(&r.version);
     std::fs::write(&path, &bytes).map_err(|e| e.to_string())?;
     Ok(path)
+}
+
+pub(crate) async fn fetch(url: &str, most: u64, progress: impl Fn(u64, Option<u64>)) -> Result<Vec<u8>, String> {
+    let mut resp = client()?.get(url).send().await.map_err(|e| e.to_string())?.error_for_status().map_err(|e| e.to_string())?;
+    let total = resp.content_length();
+    let mut bytes = Vec::with_capacity(total.unwrap_or(0).min(most) as usize);
+    while let Some(chunk) = resp.chunk().await.map_err(|e| e.to_string())? {
+        bytes.extend_from_slice(&chunk);
+        if bytes.len() as u64 > most {
+            return Err("the download is too big".into());
+        }
+        progress(bytes.len() as u64, total);
+    }
+    Ok(bytes)
 }
 
 /// SHA-256 of `bytes` against the release. Pure apart from the hash provider.

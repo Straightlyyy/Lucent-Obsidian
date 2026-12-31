@@ -1925,7 +1925,7 @@ fn build() -> Table {
     // ------------------------------------------------ About
     b.tab = Tab::About;
     b.sec(Native(Text::UpdatesTitle), None);
-    b.row(K("settings.updateChecks"), Some("settings.updateChecksHint"), toggle!(update_checks));
+    b.row(K("settings.updateChecks"), Some("settings.updateChecksHint"), toggle!(mod_updates));
     b.row(Label::None, None, Ctl::Custom(Custom::Update));
     b.sec(K("settings.support"), None);
     b.row(K("settings.supportLabel"), Some("settings.supportHint"), Ctl::Actions(&[(Raw("Ko-fi"), Cmd::Url(SUPPORT_URL))]));
@@ -1937,6 +1937,7 @@ fn build() -> Table {
     // The server holds every wallpaper seen in the Lucent video.
     b.row(Label::Discord, None, Ctl::Actions(&[(Raw("discord.gg/y2U57CQ5CC"), Cmd::Url(DISCORD_URL))]));
     b.row(Raw("GitHub"), None, Ctl::Actions(&[(Raw("github.com/Ayoub-Yone/Lucent-Obsidian"), Cmd::Url(GITHUB_URL))]));
+    b.row(Raw("Mod"), None, Ctl::Actions(&[(Raw("github.com/Straightlyyy/Lucent-Obsidian"), Cmd::Url(lucent_core::mod_update::PAGE))]));
     b.row(K("settings.thanks"), None, Ctl::Info(|_| BUG_REPORTERS.join(" · "), Some((K("report.open"), Cmd::Url(THANKS_URL)))));
     b.row(Native(Text::Credits), None, Ctl::Info(|_| "Orchard Core · BSD 3-Clause".into(), Some((K("report.open"), Cmd::Url(CREDITS_URL)))));
     b.t
@@ -3606,7 +3607,7 @@ impl State {
         };
         let aw = action.as_deref().map_or(0.0, |a| pill_w(ui, a, false) + 12.0);
         let tw = r[2] - aw;
-        let title = format!("Lucent Obsidian {}", crate::update::VERSION);
+        let title = format!("Lucent Obsidian {}", lucent_core::mod_update::label(crate::update::VERSION));
         ui.label(&title, 13.0, 600, ui.at(r, 0.0, tw), tw, r[1] + 12.0, Align::Start, t.text);
         // Found by the background check: a green dot and « update available » after the version.
         if matches!(state, "available" | "downloading" | "verified" | "failed") {
